@@ -1,662 +1,315 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
-    <title>Brent Zoomers</title>
-
-    <meta name="author" content="Brent Zoomers">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon" href="images/favicon/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" type="text/css" href="stylesheet.css">
-
-   
-    
-  </head>
-
-  <body>
-    <table style="width:100%;max-width:800px;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-      <tr style="padding:0px">
-        <td style="padding:0px">
-          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-            <tr style="padding:0px">
-              <td style="padding:2.5%;width:63%;vertical-align:middle">
-                <p class="name" style="text-align: center;">
-                  Brent Zoomers
-                </p>
-                <p>
-                I am a PhD student at Hasselt University under the supervision of Prof. Dr. Nick Michiels and currently doing an internship at Seoul National University under supervision of Prof. Dr. Jaesik Park. 
-                My research focuses on Computer Vision & Graphics, specifically Novel View Synthesis.
-                </p>
-                <p>
-                I received my Bachelor's and Master's degree from Hasselt University.
-                </p>
-                <p style="text-align:center">
-                  <a href="mailto:brent.zoomers@uhasselt.be">Email</a> &nbsp;/&nbsp;
-                  <a href="https://scholar.google.com/citations?user=OPatO_AAAAAJ&hl=nl">Scholar</a> &nbsp;/&nbsp;
-                  <a href="https://x.com/brent_zoomers">Twitter</a> &nbsp;
-                </p>
-              </td>
-              <td style="padding:2.5%;width:40%;max-width:40%">
-                <!-- Make sure to put your image in images/brent.jpg -->
-                <a href="images/brent.jpg"><img style="width:100%;max-width:100%;object-fit: cover;" alt="profile photo" src="images/brent.jpg" class="hoverZoomLink"></a>
-              </td>
-            </tr>
-          </tbody></table>
-          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-              <tr>
-              <td style="padding:16px;width:100%;vertical-align:middle">
-                <h2>Research</h2>
-                <p>
-                  Representative papers are <span class="highlight">highlighted</span>.
-                </p>
-              </td>
-            </tr>
-          </tbody></table>
-          <table style="width:100%;border:0px;border-spacing:0px 10px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-
-    <!-- START OF PAPER ENTRY -->
-    <tr onmouseout="ats_stop()" onmouseover="ats_start()" bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='ats_image'>
-            <video width=100% height=100% muted autoplay loop playsinline>
-              <source src="images/ats_orbit.mp4" type="video/mp4">
-            </video>
-          </div>
-          <img src='./images/ats_thumb.jpg' width=100%>
-        </div>
-        <script type="text/javascript">
-          function ats_start() {
-            document.getElementById('ats_image').style.opacity = "1";
-          }
-
-          function ats_stop() {
-            document.getElementById('ats_image').style.opacity = "0";
-          }
-          ats_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="./ats/index.html">
-          <span class="papertitle">ATS: Anti-Aliased Triangle Splatting with Exact Per-Primitive Integrals</span>
-        </a>
-        <br>
-        <strong>Brent Zoomers</strong>,
-        Joni Vanherck,
-        Leander Winters,
-        Jeroen Put,
-        Lode Jorissen,
-        Nick Michiels
-        <br><i>arXiv, 2026</i><br>
-
-        <a href="./ats/index.html">project page</a>
-        /
-        <a href="https://arxiv.org/abs/2611.22512">arXiv</a>
-
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brent Zoomers</title>
+  <meta name="author" content="Brent Zoomers">
+  <meta name="description" content="Brent Zoomers, PhD student at Hasselt University working on novel view synthesis and Gaussian splatting.">
+  <link rel="icon" href="images/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="images/favicon/apple-touch-icon.png">
+  <link rel="stylesheet" href="stylesheet.css?v=10">
+  <script>
+    // theme: the visitor's choice (kept in this browser) or else the system setting; set before the page paints
+    (() => {
+      const t = localStorage.getItem("theme");
+      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+      const dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+    })();
+  </script>
+</head>
+<body>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch between light and dark theme" title="Light / dark">
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+  </button>
+  <main>
+    <header class="intro">
+      <div class="bio">
+        <h1>Brent Zoomers</h1>
+        <p class="role">PhD student · Hasselt University</p>
         <p>
-        We integrate each Triangle Splatting primitive exactly over the pixel in closed form.
-        This anti-aliases existing models without retraining, flickers less than 2&times;2 supersampling, and enables multi-scale training.
+          I am a PhD student at Hasselt University (Digital Future Lab), supervised by Prof. Dr. Nick Michiels,
+          and currently a visiting researcher at Seoul National University with Prof. Dr. Jaesik Park. Before that I visited
+          TU Braunschweig with Prof. Dr.-Ing. Marcus Magnor.
         </p>
-      </td>
-    </tr>
-    <!-- END OF PAPER ENTRY -->
+        <nav class="contact" aria-label="Contact">
+          <a href="mailto:brent.zoomers@uhasselt.be">Email</a>
+          <a href="https://scholar.google.com/citations?user=OPatO_AAAAAJ&amp;hl=nl">Google Scholar</a>
+          <a href="https://x.com/brent_zoomers">Twitter</a>
+        </nav>
+      </div>
+      <div class="portrait-wrap" id="portrait">
+        <img class="portrait" src="images/brent.jpg" alt="Portrait of Brent Zoomers" width="262" height="287">
+        <svg class="egg-ball" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="egg-body" cx="38%" cy="30%" r="78%" gradientUnits="userSpaceOnUse" fx="76" fy="58"><stop offset="0" stop-color="#8ff0de"/><stop offset=".45" stop-color="#1fb39d"/><stop offset="1" stop-color="#0b4f5e"/></radialGradient><linearGradient id="egg-band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#06333d"/><stop offset=".4" stop-color="#0d5a63"/><stop offset="1" stop-color="#052a33"/></linearGradient><radialGradient id="egg-glow"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d9fff6" stop-opacity=".8"/><stop offset="1" stop-color="#d9fff6" stop-opacity="0"/></radialGradient><clipPath id="egg-ball-clip"><circle cx="100" cy="96" r="88"/></clipPath><clipPath id="egg-top"><path d="M0 0H200V94.5H192Q100 112.5 8 94.5H0Z"/></clipPath><clipPath id="egg-bottom"><path d="M0 200H200V94.5H192Q100 112.5 8 94.5H0Z"/></clipPath></defs><g clip-path="url(#egg-top)"><ellipse cx="100" cy="103" rx="84" ry="12" fill="#04262d"/></g><g class="egg-base"><g clip-path="url(#egg-bottom)"><g clip-path="url(#egg-ball-clip)"><circle cx="100" cy="96" r="88" fill="url(#egg-body)"/><path d="M8 88Q100 106 192 88L192 101Q100 119 8 101Z" fill="url(#egg-band)"/></g><circle cx="100" cy="96" r="88" fill="none" stroke="#063540" stroke-opacity=".35" stroke-width="2"/><circle cx="141" cy="140" r="6" fill="#fff" opacity=".16"/></g></g><ellipse class="egg-flash" cx="100" cy="96" rx="96" ry="44" fill="url(#egg-glow)"/><g class="egg-lid"><g clip-path="url(#egg-top)"><g clip-path="url(#egg-ball-clip)"><circle cx="100" cy="96" r="88" fill="url(#egg-body)"/><path d="M8 88Q100 106 192 88L192 101Q100 119 8 101Z" fill="url(#egg-band)"/><path d="M8 88Q100 106 192 88" fill="none" stroke="#bff5ea" stroke-opacity=".45" stroke-width="1.6"/></g><circle cx="100" cy="96" r="88" fill="none" stroke="#063540" stroke-opacity=".35" stroke-width="2"/><ellipse cx="68" cy="50" rx="30" ry="15" fill="#fff" opacity=".38" transform="rotate(-32 68 50)"/></g></g></svg>
+      </div>
+    </header>
 
-     <!-- START OF PAPER ENTRY -->
-    <!-- To add more papers, copy this whole <tr> block -->
-    <tr onmouseout="locin_stop()" onmouseover="locin_start()" bgcolor="#fafafa">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='locin_image'>
-            <!-- If you have a video preview, uncomment the video tag and remove the first img -->
-            <!--
-            <video width=100% height=100% muted autoplay loop>
-              <source src="images/paper1_video.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            -->
-            <img src='./images/locin_hov.png' width=100%>
-          </div>
-          <img src='./images/locin_def.png' width=100%>
+    <section class="news" aria-labelledby="news">
+      <h2 id="news" class="small-head">News</h2>
+      <ul class="news-list">
+        <li data-year="2026"><span class="date">Nov 2026</span><span><a href="https://arxiv.org/abs/2611.22512">ATS</a> is on arXiv.</span></li>
+        <li data-year="2026"><span class="date">Nov 2026</span><span>Started a research internship at Seoul National University with Prof. Dr. Jaesik Park.</span></li>
+        <li data-year="2026"><span class="date">2026</span><span><a href="https://arxiv.org/abs/2511.19202">NVGS</a> accepted at CVPR 2026, <b>Efficient CVPR Award</b>.</span></li>
+        <li data-year="2026"><span class="date">2026</span><span><a href="https://arxiv.org/abs/2511.16349">LoC-IN</a> accepted in RA-L.</span></li>
+        <li data-year="2026"><span class="date">2026</span><span><a href="https://arxiv.org/abs/2601.20627">DIVERSE</a> accepted at ICLR 2026.</span></li>
+        <li data-year="2025"><span class="date">Sep 2025</span><span>Started a research internship at TU Braunschweig.</span></li>
+        <li data-year="2025"><span class="date">2025</span><span><a href="https://arxiv.org/abs/2504.08473">Cut-and-Splat</a> accepted at ROBOVIS 2025, <b>Best Paper Award</b>.</span></li>
+        <li data-year="2025"><span class="date">2025</span><span><a href="https://arxiv.org/abs/2502.11618">Real-time Neural Rendering of LiDAR Point Clouds</a> at Eurographics 2025.</span></li>
+        <li data-year="2025"><span class="date">2025</span><span><a href="https://arxiv.org/abs/2409.01761">PRoGS</a> at WACV 2025.</span></li>
+      </ul>
+      <button type="button" class="linklike" id="news-more" hidden>Show older</button>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="tab-research" aria-controls="research" aria-selected="true">Research</button>
+      <button type="button" role="tab" id="tab-education" aria-controls="education" aria-selected="false">Education</button>
+    </nav>
+
+    <section class="research" id="research" role="tabpanel" aria-labelledby="tab-research">
+      <div class="section-head">
+        <p class="note">Representative papers are <span class="mark">highlighted</span>.</p>
+        <div class="filter" role="group" aria-label="Which papers to show">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="selected" aria-pressed="false">Selected</button>
         </div>
-        <script type="text/javascript">
-          function locin_start() {
-            document.getElementById('locin_image').style.opacity = "1";
-          }
+      </div>
 
-          function locin_stop() {
-            document.getElementById('locin_image').style.opacity = "0";
-          }
-          locin_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://www.researchgate.net/publication/417186842_LoC-IN_Real-Time_Localization_of_Cameras_in_Neural_Rendered_Prior_LiDAR_Maps">
-          <span class="papertitle">LoC-IN: Real-Time Localization of Cameras in Neural Rendered Prior LiDAR Maps</span>
+      <article class="pub selected">
+        <a class="thumb" href="./ats/index.html" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/ats_thumb.jpg" alt="">
+          <video class="hover" muted loop playsinline preload="none" src="images/ats_orbit.mp4"></video>
         </a>
-        <br>
-        Joni Vanherck, 
-        Steven Moonen,
-         <strong>Brent Zoomers</strong>,
-        Kobe Werner,
-        Jeroen Put,
-        Lode Jorissen,
-        Nick Michiels
-        <br><i>RA-L, 2026</i><br>
-
-        <a href="https://arxiv.org/abs/2511.16349">arXiv</a>
-
-        <p>
-         We propose a real-time method for localizing a camera within a pre-captured, highly accurate colored LiDAR point cloud that bypasses drift by using a recent neural rendering method.
-        </p>
-      </td>
-    </tr>
-    <!-- END OF PAPER ENTRY -->        
-
-    <!-- START OF PAPER ENTRY -->
-    <!-- To add more papers, copy this whole <tr> block -->
-    <tr onmouseout="paper1_stop()" onmouseover="paper1_start()" bgcolor="#fafafa">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='paper1_image'>
-            <!-- If you have a video preview, uncomment the video tag and remove the first img -->
-            <!--
-            <video width=100% height=100% muted autoplay loop>
-              <source src="images/paper1_video.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            -->
-            <img src='./images/diverse.png' width=100%>
-          </div>
-          <img src='./images/diverse.png' width=100%>
+        <div class="body">
+          <h3><a href="./ats/index.html">ATS: Anti-Aliased Triangle Splatting with Exact Per-Primitive Integrals</a></h3>
+          <p class="authors"><span class="me">Brent Zoomers</span>, Joni Vanherck, Leander Winters, Jeroen Put, Lode Jorissen, Nick Michiels</p>
+          <p class="venue"><span>arXiv, 2026</span></p>
+          <p class="desc">We integrate each Triangle Splatting primitive exactly over the pixel in closed form. This anti-aliases existing models without retraining, flickers less than 2&times;2 supersampling, and enables multi-scale training.</p>
+          <p class="links"><a class="primary" href="./ats/index.html">project page</a> <a href="https://arxiv.org/abs/2611.22512">arXiv</a></p>
         </div>
-        <script type="text/javascript">
-          function paper1_start() {
-            document.getElementById('paper1_image').style.opacity = "1";
-          }
-
-          function paper1_stop() {
-            document.getElementById('paper1_image').style.opacity = "0";
-          }
-          paper1_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://github.com/UHasselt-DigitalFutureLab/Diverse">
-          <span class="papertitle">DIVERSE: Disagreement-Inducing Vector Evolution for Rashomon Set Exploration</span>
+      </article>
+      <article class="pub">
+        <a class="thumb" href="https://www.researchgate.net/publication/417186842_LoC-IN_Real-Time_Localization_of_Cameras_in_Neural_Rendered_Prior_LiDAR_Maps" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/locin_def.jpg" alt="">
+          <img class="hover" src="images/thumbs/locin_hov.jpg" alt="">
         </a>
-        <br>
-        Gilles Eerlings, 
-         <strong>Brent Zoomers</strong>,
-        Jori Liesenborgs, 
-        Gustavo Rovelo Ruiz, 
-        Kris Luyten
-        <br><i>ICLR, 2026</i><br>
-
-        <a href="https://arxiv.org/abs/2601.20627">arXiv</a>
-   
-        <p>
-         We propose a framework for systematically exploring the Rashomon set of deep neural networks, 
-         the collection of models that match a reference model's accuracy while differing in their predictive behavior  
-        </p>
-      </td>
-    </tr>
-    <!-- END OF PAPER ENTRY -->
-
-    <!-- START OF PAPER ENTRY -->
-    <!-- To add more papers, copy this whole <tr> block -->
-    <tr onmouseout="nvgs_stop()" onmouseover="nvgs_start()" bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='nvgs'>
-            <img src='./images/r.png' width=100%>
-          </div>
-          <img src='./images/025.png' width=100%>
+        <div class="body">
+          <h3><a href="https://www.researchgate.net/publication/417186842_LoC-IN_Real-Time_Localization_of_Cameras_in_Neural_Rendered_Prior_LiDAR_Maps">LoC-IN: Real-Time Localization of Cameras in Neural Rendered Prior LiDAR Maps</a></h3>
+          <p class="authors">Joni Vanherck, Steven Moonen, <span class="me">Brent Zoomers</span>, Kobe Werner, Jeroen Put, Lode Jorissen, Nick Michiels</p>
+          <p class="venue"><span>RA-L, 2026</span></p>
+          <p class="desc">We propose a real-time method for localizing a camera within a pre-captured, highly accurate colored LiDAR point cloud that bypasses drift by using a recent neural rendering method.</p>
+          <p class="links"><a href="https://arxiv.org/abs/2511.16349">arXiv</a></p>
         </div>
-        <script type="text/javascript">
-          function nvgs_start() {
-            document.getElementById('nvgs').style.opacity = "1";
-          }
-
-          function nvgs_stop() {
-            document.getElementById('nvgs').style.opacity = "0";
-          }
-          nvgs_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="./nvgs/index.html">
-          <span class="papertitle">NVGS: Neural Visibility for Occlusion Culling in 3D Gaussian Splatting</span>
+      </article>
+      <article class="pub">
+        <a class="thumb" href="https://github.com/UHasselt-DigitalFutureLab/Diverse" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/diverse.jpg" alt="">
         </a>
-        <br>
-        <strong>Brent Zoomers</strong>,
-        Florian Hahlbohm,
-        Joni Vanherck,
-        Lode Jorissen,
-        Marcus Magnor,
-        Nick Michiels
-         <br><i>CVPR, 2026 <span style="color: red;">Efficient CVPR Award</span></i><br>
-        
-        <a href="./nvgs/index.html">project page</a>
-        /
-        <a href="https://arxiv.org/abs/2511.19202">arXiv</a>
-        /
-        <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Zoomers_NVGS_Neural_Visibility_for_Occlusion_Culling_in_3D_Gaussian_Splatting_CVPR_2026_paper.pdf">paper</a>
-        /
-        <a href="https://github.com/UHasselt-DigitalFutureLab/NVGSTrainer">code (Trainer)</a>
-        /
-        <a href="https://github.com/UHasselt-DigitalFutureLab/NVGSViewer">code (Viewer)</a>
-        
-        <p>
-        We propose a novel pipeline for rendering large composed scene consisting of 3DGS assets. 
-        By baking visibility data into a lightweight MLP, and using our novel instanced rasterizer tailored for 3DGS, we allow faster rendering and drastically lower VRAM usage.  
-        </p>
-      </td>
-    </tr>
-    
-
-     <tr onmouseout="paper1_stop()" onmouseover="paper1_start()" bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='paper1_image'>
-            <!-- If you have a video preview, uncomment the video tag and remove the first img -->
-            <!--
-            <video width=100% height=100% muted autoplay loop>
-              <source src="images/paper1_video.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            -->
-            <img src='./images/neuralpc.jpg' width=100%>
-          </div>
-          <img src='./images/neuralpc.jpg' width=100%>
+        <div class="body">
+          <h3><a href="https://github.com/UHasselt-DigitalFutureLab/Diverse">DIVERSE: Disagreement-Inducing Vector Evolution for Rashomon Set Exploration</a></h3>
+          <p class="authors">Gilles Eerlings, <span class="me">Brent Zoomers</span>, Jori Liesenborgs, Gustavo Rovelo Ruiz, Kris Luyten</p>
+          <p class="venue"><span>ICLR, 2026</span></p>
+          <p class="desc">We propose a framework for systematically exploring the Rashomon set of deep neural networks, the collection of models that match a reference model's accuracy while differing in their predictive behavior.</p>
+          <p class="links"><a href="https://arxiv.org/abs/2601.20627">arXiv</a></p>
         </div>
-        <script type="text/javascript">
-          function paper1_start() {
-            document.getElementById('paper1_image').style.opacity = "1";
-          }
-
-          function paper1_stop() {
-            document.getElementById('paper1_image').style.opacity = "0";
-          }
-          paper1_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://arxiv.org/abs/2502.11618">
-          <span class="papertitle">Real-time Neural Rendering of LiDAR Point Clouds </span>
+      </article>
+      <article class="pub selected">
+        <a class="thumb" href="./nvgs/index.html" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/025.jpg" alt="">
+          <img class="hover" src="images/thumbs/r.jpg" alt="">
         </a>
-        <br>
-        Joni Vanherck*, 
-        <strong>Brent Zoomers*</strong>, 
-        Tom Mertens,
-        Lode Jorissen, 
-        Nick Michiels
-        <br>
-        (*=equal contribution)
-        <br>
-        <i>Eurographics, 2025</i><br>
-        <a href="https://arxiv.org/abs/2502.11618">arXiv</a>
-        /
-        <a href="https://github.com/EDM-Research/Real-time-Neural-Rendering-of-LiDAR-Point-Clouds">code</a>
-        <p></p>
-        <p>
-          Real-time rendering of point clouds by using depth-filter that preserves edges, after which we utilize a pre-trained UNet for hole filling.
-          Due to the edge preserving nature of the depth filter, his image allows feature matching between these renders and actual images.
-        </p>
-      </td>
-    </tr>
-
-     <tr onmouseout="paper1_stop()" onmouseover="paper1_start()" bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='paper1_image'>
-            <!-- If you have a video preview, uncomment the video tag and remove the first img -->
-            <!--
-            <video width=100% height=100% muted autoplay loop>
-              <source src="images/paper1_video.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            -->
-            <img src='./images/progs_teaser.jpg' width=100%>
-          </div>
-          <img src='./images/progs_teaser.jpg' width=100%>
+        <div class="body">
+          <h3><a href="./nvgs/index.html">NVGS: Neural Visibility for Occlusion Culling in 3D Gaussian Splatting</a></h3>
+          <p class="authors"><span class="me">Brent Zoomers</span>, Florian Hahlbohm, Joni Vanherck, Lode Jorissen, Marcus Magnor, Nick Michiels</p>
+          <p class="venue"><span>CVPR, 2026</span> <span class="award">Efficient CVPR Award</span></p>
+          <p class="desc">We propose a novel pipeline for rendering large composed scenes consisting of 3DGS assets. By baking visibility data into a lightweight MLP, and using our novel instanced rasterizer tailored for 3DGS, we allow faster rendering and drastically lower VRAM usage.</p>
+          <p class="links"><a class="primary" href="./nvgs/index.html">project page</a> <a href="https://arxiv.org/abs/2511.19202">arXiv</a> <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Zoomers_NVGS_Neural_Visibility_for_Occlusion_Culling_in_3D_Gaussian_Splatting_CVPR_2026_paper.pdf">paper</a> <a href="https://github.com/UHasselt-DigitalFutureLab/NVGSTrainer">code (Trainer)</a> <a href="https://github.com/UHasselt-DigitalFutureLab/NVGSViewer">code (Viewer)</a></p>
         </div>
-        <script type="text/javascript">
-          function paper1_start() {
-            document.getElementById('paper1_image').style.opacity = "1";
-          }
-
-          function paper1_stop() {
-            document.getElementById('paper1_image').style.opacity = "0";
-          }
-          paper1_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://www.openaccess.thecvf.com/content/WACV2025/html/Zoomers_PRoGS_Progressive_Rendering_of_Gaussian_Splats_WACV_2025_paper.html">
-          <span class="papertitle">PRoGS: Progressive Rendering of Gaussian Splats</span>
+      </article>
+      <article class="pub selected">
+        <a class="thumb" href="https://arxiv.org/abs/2502.11618" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/neuralpc.jpg" alt="">
         </a>
-        <br>
-        <strong>Brent Zoomers</strong>,
-        Maarten Wijnants, 
-        Ivan Molenaers, 
-        Joni Vanherck, 
-        Jeroen Put, 
-        Lode Jorissen, 
-        Nick Michiels<br>
-        <i>WACV, 2025</i><br>
-        <a href="https://arxiv.org/abs/2409.01761">arXiv</a>
-        <a href="https://www.openaccess.thecvf.com/content/WACV2025/html/Zoomers_PRoGS_Progressive_Rendering_of_Gaussian_Splats_WACV_2025_paper.html">Paper</a>
-        <p>
-        By considering contribution of Gaussians instead, we can better prioritize which Gaussians to render first to 
-        get a better representation of a scene faster.
-
-        </p>
-      </td>
-    </tr>
-
-    <!--  -->
-
-    <tr onmouseout="paper1_stop()" onmouseover="paper1_start()" bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='paper1_image'>
-            <!-- If you have a video preview, uncomment the video tag and remove the first img -->
-            <!--
-            <video width=100% height=100% muted autoplay loop>
-              <source src="images/paper1_video.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            -->
-            <img src='./images/cutnsplat.jpg' width=100%>
-          </div>
-          <img src='./images/cutnsplat.jpg' width=100%>
+        <div class="body">
+          <h3><a href="https://arxiv.org/abs/2502.11618">Real-time Neural Rendering of LiDAR Point Clouds</a></h3>
+          <p class="authors">Joni Vanherck*, <span class="me">Brent Zoomers*</span>, Tom Mertens, Lode Jorissen, Nick Michiels</p>
+          <p class="venue"><span>Eurographics, 2025</span></p>
+          <p class="desc">Real-time rendering of point clouds by using depth-filter that preserves edges, after which we utilize a pre-trained UNet for hole filling. Due to the edge preserving nature of the depth filter, this image allows feature matching between these renders and actual images.</p>
+          <p class="links"><a href="https://arxiv.org/abs/2502.11618">arXiv</a> <a href="https://github.com/EDM-Research/Real-time-Neural-Rendering-of-LiDAR-Point-Clouds">code</a></p>
         </div>
-        <script type="text/javascript">
-          function paper1_start() {
-            document.getElementById('paper1_image').style.opacity = "1";
-          }
-
-          function paper1_stop() {
-            document.getElementById('paper1_image').style.opacity = "0";
-          }
-          paper1_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://arxiv.org/abs/2504.08473">
-          <span class="papertitle"><b>Cut-and-splat</b>: Leveraging gaussian splatting for synthetic data generation</span>
+      </article>
+      <article class="pub selected">
+        <a class="thumb" href="./progs/index.html" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/progs_still.jpg" alt="">
+          <video class="hover" muted loop playsinline preload="none" src="images/progs_loading.mp4"></video>
         </a>
-        <br>
-        Bram Vanherle,
-        <strong>Brent Zoomers</strong>, 
-        Jeroen Put, 
-        Frank Van Reeth, 
-        Nick Michiels
-        <br>
-        <i>ROBOVIS, 2025 <span style="color: red;">Best Paper Award</span></i><br>
-       
-     
-        <a href="https://arxiv.org/abs/2504.08473">arXiv</a>
-        /
-        <a href="https://zenodo.org/records/15516933">code</a>
-        <p></p>
-        <p>
-          Synthetic data generation using 3D Gaussian Splatting by pasting 3DGS objects into custom environments.
-
-        </p>
-      </td>
-    </tr>
-
-
-    
-
-     <tr onmouseout="paper1_stop()" onmouseover="paper1_start()" bgcolor="#fafafa">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='paper1_image'>
-            <!-- If you have a video preview, uncomment the video tag and remove the first img -->
-            <!--
-            <video width=100% height=100% muted autoplay loop>
-              <source src="images/paper1_video.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            -->
-            <img src='./images/mirror.jpg' width=100%>
-          </div>
-          <img src='./images/mirror.jpg' width=100%>
+        <div class="body">
+          <h3><a href="./progs/index.html">PRoGS: Progressive Rendering of Gaussian Splats</a></h3>
+          <p class="authors"><span class="me">Brent Zoomers</span>, Maarten Wijnants, Ivan Molenaers, Joni Vanherck, Jeroen Put, Lode Jorissen, Nick Michiels</p>
+          <p class="venue"><span>WACV, 2025</span></p>
+          <p class="desc">By considering the contribution of each Gaussian, we can better prioritize which Gaussians to render first, giving a better representation of the scene sooner.</p>
+          <p class="links"><a class="primary" href="./progs/index.html">project page</a> <a class="primary" href="./progs/index.html#tool">Demo</a> <a href="https://arxiv.org/abs/2409.01761">arXiv</a> <a href="https://www.openaccess.thecvf.com/content/WACV2025/html/Zoomers_PRoGS_Progressive_Rendering_of_Gaussian_Splats_WACV_2025_paper.html">paper</a></p>
         </div>
-        <script type="text/javascript">
-          function paper1_start() {
-            document.getElementById('paper1_image').style.opacity = "1";
-          }
-
-          function paper1_stop() {
-            document.getElementById('paper1_image').style.opacity = "0";
-          }
-          paper1_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://link.springer.com/article/10.1007/s10055-024-01089-7">
-          <span class="papertitle">Projector-camera calibration with non-overlapping fields of view using a planar mirror</span>
+      </article>
+      <article class="pub selected">
+        <a class="thumb" href="https://arxiv.org/abs/2504.08473" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/cutnsplat.jpg" alt="">
         </a>
-        <br>
-        Joni Vanherck, 
-        Lode Jorissen, 
-        <strong>Brent Zoomers</strong>, 
-        Nick Michiels
-        <br>
-        (*=equal contribution)
-        <br>
-        <i>Virtual Reality, 2025</i><br>
-        <a href="https://link.springer.com/article/10.1007/s10055-024-01089-7">Springer</a>
-        <p></p>
-        <p>
-          Calibration of projecter and camera using planar mirror
-
-        </p>
-      </td>
-    </tr>
-
-     <tr onmouseout="paper1_stop()" onmouseover="paper1_start()" bgcolor="#fafafa">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='paper1_image'>
-            <!-- If you have a video preview, uncomment the video tag and remove the first img -->
-            <!--
-            <video width=100% height=100% muted autoplay loop>
-              <source src="images/paper1_video.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            -->
-            <img src='./images/large_area.jpg' width=100%>
-          </div>
-          <img src='./images/large_area.jpg' width=100%>
+        <div class="body">
+          <h3><a href="https://arxiv.org/abs/2504.08473">Cut-and-splat: Leveraging gaussian splatting for synthetic data generation</a></h3>
+          <p class="authors">Bram Vanherle, <span class="me">Brent Zoomers</span>, Jeroen Put, Frank Van Reeth, Nick Michiels</p>
+          <p class="venue"><span>ROBOVIS, 2025</span> <span class="award">Best Paper Award</span></p>
+          <p class="desc">Synthetic data generation using 3D Gaussian Splatting by pasting 3DGS objects into custom environments.</p>
+          <p class="links"><a href="https://arxiv.org/abs/2504.08473">arXiv</a> <a href="https://zenodo.org/records/15516933">code</a></p>
         </div>
-        <script type="text/javascript">
-          function paper1_start() {
-            document.getElementById('paper1_image').style.opacity = "1";
-          }
-
-          function paper1_stop() {
-            document.getElementById('paper1_image').style.opacity = "0";
-          }
-          paper1_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://link.springer.com/chapter/10.1007/978-3-031-71707-9_3">
-          <span class="papertitle">Large-Area Spatially Aligned Anchors</span>
+      </article>
+      <article class="pub">
+        <a class="thumb" href="https://link.springer.com/article/10.1007/s10055-024-01089-7" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/mirror.jpg" alt="">
         </a>
-        <br>
-        Joni Vanherck, 
-        Lode Jorissen, 
-        <strong>Brent Zoomers</strong>, 
-        Nick Michiels
-        <br>
-        <i>XR Salento, 2024</i><br>
-        <a href="https://link.springer.com/chapter/10.1007/978-3-031-71707-9_3">Springer</a>
-        <p></p>
-        <p>
-          Acurate tracking in large-environments using spatial anchors
-
-        </p>
-      </td>
-    </tr>
-
-     <tr onmouseout="paper1_stop()" onmouseover="paper1_start()" bgcolor="#fafafa">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='paper1_image'>
-            <!-- If you have a video preview, uncomment the video tag and remove the first img -->
-            <!--
-            <video width=100% height=100% muted autoplay loop>
-              <source src="images/paper1_video.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            -->
-            <img src='./images/brains.jpg' width=100%>
-          </div>
-          <img src='./images/brains.jpg' width=100%>
+        <div class="body">
+          <h3><a href="https://link.springer.com/article/10.1007/s10055-024-01089-7">Projector-camera calibration with non-overlapping fields of view using a planar mirror</a></h3>
+          <p class="authors">Joni Vanherck, Lode Jorissen, <span class="me">Brent Zoomers</span>, Nick Michiels</p>
+          <p class="venue"><span>Virtual Reality, 2025</span></p>
+          <p class="desc">Calibration of a projector and a camera with non-overlapping fields of view using a planar mirror.</p>
+          <p class="links"><a href="https://link.springer.com/article/10.1007/s10055-024-01089-7">Springer</a></p>
         </div>
-        <script type="text/javascript">
-          function paper1_start() {
-            document.getElementById('paper1_image').style.opacity = "1";
-          }
-
-          function paper1_stop() {
-            document.getElementById('paper1_image').style.opacity = "0";
-          }
-          paper1_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://link.springer.com/chapter/10.1007/978-3-031-66705-3_2">
-          <span class="papertitle">Brains Over Brawn: Small AI Labs in the Age of Datacenter-Scale Compute</span>
+      </article>
+      <article class="pub">
+        <a class="thumb" href="https://link.springer.com/chapter/10.1007/978-3-031-71707-9_3" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/large_area.jpg" alt="">
         </a>
-        <br>
-        Jeroen Put, 
-        Nick Michiels, 
-        Bram Vanherle, 
-        <strong>Brent Zoomers</strong>
-        <br>
-        <i>DeLTA, 2024</i><br>
-        <a href="https://link.springer.com/chapter/10.1007/978-3-031-66705-3_2">Springer</a>
-        <p></p>
-        <p>
-          Position paper on the future of small AI labs
-
-        </p>
-      </td>
-    </tr>
-
-     <tr onmouseout="paper1_stop()" onmouseover="paper1_start()" bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='paper1_image'>
-            <!-- If you have a video preview, uncomment the video tag and remove the first img -->
-            <!--
-            <video width=100% height=100% muted autoplay loop>
-              <source src="images/paper1_video.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            -->
-            <img src='./images/mapr.jpg' width=100%>
-          </div>
-          <img src='./images/mapr.jpg' width=100%>
+        <div class="body">
+          <h3><a href="https://link.springer.com/chapter/10.1007/978-3-031-71707-9_3">Large-Area Spatially Aligned Anchors</a></h3>
+          <p class="authors">Joni Vanherck, Lode Jorissen, <span class="me">Brent Zoomers</span>, Nick Michiels</p>
+          <p class="venue"><span>XR Salento, 2024</span></p>
+          <p class="desc">Accurate tracking in large environments using spatial anchors.</p>
+          <p class="links"><a href="https://link.springer.com/chapter/10.1007/978-3-031-71707-9_3">Springer</a></p>
         </div>
-        <script type="text/javascript">
-          function paper1_start() {
-            document.getElementById('paper1_image').style.opacity = "1";
-          }
-
-          function paper1_stop() {
-            document.getElementById('paper1_image').style.opacity = "0";
-          }
-          paper1_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://documentserver.uhasselt.be/handle/1942/41266">
-          <span class="papertitle">Incorporating view-dependent effects into point clouds (Master's Thesis)</span>
+      </article>
+      <article class="pub">
+        <a class="thumb" href="https://link.springer.com/chapter/10.1007/978-3-031-66705-3_2" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/brains.jpg" alt="">
         </a>
-        <br>
-        <strong>Brent Zoomers</strong>
-         <br>
-        <i>2023</i>
-        <br>
-        <a href="https://documentserver.uhasselt.be/handle/1942/41266">Link</a>
-        <p></p>
-        <p>
-          OpenGL implementation of an Unstructure lumigraph-inspired approach to render view-dependent effects in real-time for point clouds.
-        </p>
-      </td>
-    </tr>
-
-     <tr onmouseout="paper1_stop()" onmouseover="paper1_start()" bgcolor="#ffffd0">
-      <td style="padding:16px;width:20%;vertical-align:middle">
-        <div class="one">
-          <div class="two" id='paper1_image'>
-            <!-- If you have a video preview, uncomment the video tag and remove the first img -->
-            <!--
-            <video width=100% height=100% muted autoplay loop>
-              <source src="images/paper1_video.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-            -->
-            <img src='./images/slfrender.jpg' width=100%>
-          </div>
-          <img src='./images/slfrender.jpg' width=100%>
+        <div class="body">
+          <h3><a href="https://link.springer.com/chapter/10.1007/978-3-031-66705-3_2">Brains Over Brawn: Small AI Labs in the Age of Datacenter-Scale Compute</a></h3>
+          <p class="authors">Jeroen Put, Nick Michiels, Bram Vanherle, <span class="me">Brent Zoomers</span></p>
+          <p class="venue"><span>DeLTA, 2024</span></p>
+          <p class="desc">Position paper on the future of small AI labs.</p>
+          <p class="links"><a href="https://link.springer.com/chapter/10.1007/978-3-031-66705-3_2">Springer</a></p>
         </div>
-        <script type="text/javascript">
-          function paper1_start() {
-            document.getElementById('paper1_image').style.opacity = "1";
-          }
-
-          function paper1_stop() {
-            document.getElementById('paper1_image').style.opacity = "0";
-          }
-          paper1_stop()
-        </script>
-      </td>
-      <td style="padding:8px;width:80%;vertical-align:middle">
-        <a href="https://ieeexplore.ieee.org/document/9687239">
-          <span class="papertitle">Adaptive streaming and rendering of static light fields in the web browser</span>
+      </article>
+      <article class="pub selected">
+        <a class="thumb" href="https://documentserver.uhasselt.be/handle/1942/41266" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/mapr.jpg" alt="">
         </a>
-        <br>
-        Hendrik Lievens, 
-        Maarten Wijnants, 
-        <strong>Brent Zoomers</strong>, 
-        Jeroen Put, 
-        Nick Michiels, 
-        Peter Quax, 
-        Wim Lamotte
-        <br>
-        <i>IC3D, 2021</i><br>
-        <a href="https://ieeexplore.ieee.org/document/9687239">IEEEXplore</a>
-        <p></p>
-        <p>
-         Static light-field rendering in browser
+        <div class="body">
+          <h3><a href="https://documentserver.uhasselt.be/handle/1942/41266">Incorporating view-dependent effects into point clouds (Master's Thesis)</a></h3>
+          <p class="authors"><span class="me">Brent Zoomers</span></p>
+          <p class="venue"><span>2023</span></p>
+          <p class="desc">OpenGL implementation of an Unstructured-Lumigraph-inspired approach to render view-dependent effects in real-time for point clouds.</p>
+          <p class="links"><a href="https://documentserver.uhasselt.be/handle/1942/41266">thesis</a></p>
+        </div>
+      </article>
+      <article class="pub selected">
+        <a class="thumb" href="https://ieeexplore.ieee.org/document/9687239" tabindex="-1" aria-hidden="true">
+          <img src="images/thumbs/slfrender.jpg" alt="">
+        </a>
+        <div class="body">
+          <h3><a href="https://ieeexplore.ieee.org/document/9687239">Adaptive streaming and rendering of static light fields in the web browser</a></h3>
+          <p class="authors">Hendrik Lievens, Maarten Wijnants, <span class="me">Brent Zoomers</span>, Jeroen Put, Nick Michiels, Peter Quax, Wim Lamotte</p>
+          <p class="venue"><span>IC3D, 2021</span></p>
+          <p class="desc">Static light-field rendering in the web browser.</p>
+          <p class="links"><a href="https://ieeexplore.ieee.org/document/9687239">IEEE Xplore</a></p>
+        </div>
+      </article>
+    </section>
 
-        </p>
-      </td>
-    </tr>
+    <section class="education" id="education" role="tabpanel" aria-labelledby="tab-education" hidden>
+      <ol class="timeline">
+        <li><img class="logo" src="images/logos/snu.png" alt="" width="56" height="56"><div><h3>Research internship</h3><p class="edu-place">Seoul National University, Korea</p><p class="edu-details">Hosted by Prof. Dr. Jaesik Park.</p></div><span class="date">Nov 2026 – now</span></li>
+        <li><img class="logo" src="images/logos/tubs.png" alt="" width="56" height="56"><div><h3>Research internship</h3><p class="edu-place">TU Braunschweig, Germany</p><p class="edu-details">Hosted by Prof. Dr.-Ing. Marcus Magnor.</p></div><span class="date">Sep 2025 – Feb 2026</span></li>
+        <li><img class="logo" src="images/logos/uhasselt.png" alt="" width="56" height="56"><div><h3>PhD in Industrial Engineering</h3><p class="edu-place">Hasselt University, Belgium</p><p class="edu-details">Supervised by Prof. Dr. Nick Michiels, at the Digital Future Lab. Funded by an FWO fellowship.</p></div><span class="date">2023 – now</span></li>
+        <li><img class="logo" src="images/logos/uhasselt.png" alt="" width="56" height="56"><div><h3>Master's degree in Computer Science</h3><p class="edu-place">Hasselt University, Belgium</p><p class="edu-details">Thesis: <a href="https://documentserver.uhasselt.be/handle/1942/41266">Incorporating view-dependent effects into point clouds</a>.</p></div><span class="date">2021 – 2023</span></li>
+        <li><img class="logo" src="images/logos/uhasselt.png" alt="" width="56" height="56"><div><h3>Bachelor's degree in Computer Science</h3><p class="edu-place">Hasselt University, Belgium</p></div><span class="date">2018 – 2021</span></li>
+      </ol>
+    </section>
+  </main>
 
-          </tbody></table>
-          
-          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-            <tr>
-              <td style="padding:0px">
-                <br>
-                <p style="text-align:right;font-size:small;">
-                  This website is based on the <a href="https://jonbarron.info/">source code</a> of Jon Barron.
-                </p>
-              </td>
-            </tr>
-          </tbody></table>
-        </td>
-      </tr>
-    </table>
-  </body>
+  <footer>
+    Based on the <a href="https://jonbarron.info/">website of Jon Barron</a>.
+  </footer>
+
+  <script>
+    // hover previews: a second image fades in; a video plays only while hovered
+    for (const pub of document.querySelectorAll(".pub")) {
+      const video = pub.querySelector("video.hover");
+      if (!video) continue;
+      pub.addEventListener("mouseenter", () => video.play().catch(() => {}));
+      pub.addEventListener("mouseleave", () => video.pause());
+    }
+    // Research / Education tabs (#education opens the second one)
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const show = (id) => {
+      for (const t of tabs) {
+        const on = t.getAttribute("aria-controls") === id;
+        t.setAttribute("aria-selected", on);
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      }
+    };
+    for (const t of tabs) t.addEventListener("click", () => {
+      const id = t.getAttribute("aria-controls");
+      show(id);
+      history.replaceState(null, "", id === "research" ? location.pathname : "#" + id);
+    });
+    if (location.hash === "#education") show("education");
+    // portrait: rest on it for two seconds
+    const pw = document.getElementById("portrait");
+    let timers = [];
+    const later = (ms, f) => timers.push(setTimeout(f, ms));
+    const stop = () => { timers.forEach(clearTimeout); timers = []; };
+    const arm = () => {
+      stop();
+      later(2000, () => {
+        pw.classList.add("on");                                // ball appears and wobbles twice
+        later(3800, () => pw.classList.add("open"));           // lid swings open
+        later(4500, () => pw.classList.remove("on"));          // ball goes, picture comes back
+        later(5100, () => pw.classList.remove("open"));
+      });
+    };
+    const reset = () => { stop(); pw.classList.remove("on", "open"); };
+    pw.addEventListener("mouseenter", arm);
+    pw.addEventListener("mouseleave", reset);
+    pw.addEventListener("touchstart", arm, { passive: true });
+    pw.addEventListener("touchend", () => { if (!pw.classList.contains("on")) reset(); });
+    // light / dark toggle
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const root = document.documentElement, dark = !root.classList.contains("dark");
+      root.dataset.theme = dark ? "dark" : "light";
+      root.classList.toggle("dark", dark);
+      localStorage.setItem("theme", root.dataset.theme);
+    });
+    // news: show this year and last year, older items behind a button
+    const more = document.getElementById("news-more");
+    const cutoff = new Date().getFullYear() - 1;
+    const older = [...document.querySelectorAll(".news-list li")].filter((li) => +li.dataset.year < cutoff);
+    for (const li of older) li.classList.add("more");
+    if (older.length) {
+      more.textContent = `Show ${older.length} older`;
+      more.hidden = false;
+      more.addEventListener("click", () => {
+        document.querySelector(".news-list").classList.add("show-all");
+        more.remove();
+      });
+    }
+    // All / Selected
+    for (const b of document.querySelectorAll(".filter button"))
+      b.addEventListener("click", () => {
+        for (const o of document.querySelectorAll(".filter button")) o.setAttribute("aria-pressed", o === b);
+        document.querySelector(".research").classList.toggle("only-selected", b.dataset.filter === "selected");
+      });
+  </script>
+</body>
 </html>

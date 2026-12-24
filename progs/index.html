@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PRoGS: Progressive Rendering of Gaussian Splats</title>
+  <meta name="description" content="PRoGS orders the splats of a 3D Gaussian Splatting scene by their contribution, so a streaming viewer shows a good approximation after a small fraction of the data. Order your own scene in the browser.">
+  <meta property="og:title" content="PRoGS: Progressive Rendering of Gaussian Splats">
+  <meta property="og:description" content="Order your own 3DGS scene for progressive streaming, in the browser">
+  <meta property="og:url" content="https://brent-zoomers.github.io/progs/">
+  <meta property="og:image" content="https://brent-zoomers.github.io/progs/img/loading_poster.jpg">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- back to homepage -->
+<style>
+  .home-pill{position:fixed;top:14px;left:14px;z-index:1000;display:inline-flex;align-items:center;gap:6px;padding:8px 14px 8px 11px;
+    border-radius:999px;background:#fff;color:#1a1a1a!important;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    text-decoration:none!important;box-shadow:0 1px 3px rgba(0,0,0,.18),0 4px 14px rgba(0,0,0,.10);transition:transform .12s,box-shadow .12s}
+  .home-pill:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.2),0 8px 20px rgba(0,0,0,.12)}
+  .home-pill svg{width:16px;height:16px}
+  @media (prefers-color-scheme:dark){.home-pill{background:#23262b;color:#eee!important}}
+  @media print{.home-pill{display:none}}
+</style>
+<a class="home-pill" href="../index.html" aria-label="Back to the homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Homepage</a>
+  <main class="page">
+
+    <header class="hero">
+      <h1 class="title">PRoGS</h1>
+      <p class="subtitle">Progressive Rendering of Gaussian Splats</p>
+      <p class="authors">
+        <span class="author"><a href="https://brent-zoomers.github.io/">Brent Zoomers</a></span>
+        <span class="author">Maarten Wijnants</span>
+        <span class="author">Ivan Molenaers</span>
+        <span class="author"><a href="https://www.uhasselt.be/en/who-is-who/joni-vanherck">Joni Vanherck</a></span>
+        <span class="author"><a href="https://www.uhasselt.be/en/who-is-who/detail/jeroen-put">Jeroen Put</a></span>
+        <span class="author"><a href="https://www.ljorissen.be/projects/">Lode Jorissen</a></span>
+        <span class="author"><a href="https://www.nickmichiels.net/">Nick Michiels</a></span>
+      </p>
+      <p class="affiliations">
+        <span>Hasselt University, Flanders Make, Expertise Centre for Digital Media</span>
+        <span><i>WACV 2025</i></span>
+      </p>
+      <!-- TODO: add the code URL once the repository is public, then remove is-disabled, aria-disabled and tabindex. -->
+      <nav class="links" aria-label="Paper links">
+        <a class="link-button" href="https://openaccess.thecvf.com/content/WACV2025/html/Zoomers_PRoGS_Progressive_Rendering_of_Gaussian_Splats_WACV_2025_paper.html">Paper</a>
+        <a class="link-button" href="https://arxiv.org/abs/2409.01761">arXiv</a>
+        <a class="link-button is-disabled" href="#" aria-disabled="true" tabindex="-1">Code (soon)</a>
+        <a class="link-button accent" href="#tool">Demo</a>
+        <a class="link-button" href="#bibtex">BibTeX</a>
+      </nav>
+    </header>
+
+    <figure class="teaser">
+      <div class="teaser-frame">
+        <video autoplay muted loop playsinline preload="auto" poster="img/loading_poster.jpg"
+               aria-label="The Truck scene streaming in. Left, the splat order of the antimatter15 web viewer; right, PRoGS. A green bar shows the share of splats loaded.">
+          <source src="img/loading.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption>
+        Truck streaming in, from 0.1% to all of its splats (the share loaded grows by the same factor every frame). Left: the order of the antimatter15 web viewer (largest, most
+        opaque splats first). Right: PRoGS. The bar shows how much of the file has arrived; PSNR is measured against
+        the fully loaded scene.
+      </figcaption>
+    </figure>
+
+    <p class="tldr"><span class="tldr-tag">TL;DR</span> Send the splats that contribute most to the training views first,
+      and a 3DGS scene looks right long before it has finished loading.</p>
+
+    <section class="section" id="overview">
+      <h2>How it works</h2>
+      <p class="text">
+        A 3D Gaussian Splatting scene is a list of millions of splats, and viewers usually have to load all of it before
+        the scene looks right. PRoGS gives that list an order, so a viewer that draws the splats as they arrive shows a
+        good approximation of the scene after a small part of the download. The order is computed once, after training,
+        and works with any 3DGS model.
+      </p>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <h3>Render the training views</h3>
+          <p>Along every pixel ray, the <i>i</i>-th splat adds <i>T<sub>i</sub>&nbsp;&alpha;<sub>i</sub></i> to the
+            colour. Keep the 20 largest of these contributions per pixel.</p>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <h3>Score every splat</h3>
+          <p>Sum the kept contributions of a splat over all pixels and views. Splats that are never among the top 20
+            get a score of zero.</p>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <h3>Send in order</h3>
+          <p>Write the file in descending order of the score. Any viewer that draws splats as they arrive now streams
+            progressively.</p>
+        </li>
+      </ol>
+      <div class="formula">
+        <math display="block" alttext="B_{id} = \sum_{v \in \mathcal{V}} \sum_{p \in \mathcal{P}} T_{id} \alpha_{id}">
+          <msub><mi>B</mi><mrow><mi>i</mi><mi>d</mi></mrow></msub>
+          <mo>=</mo>
+          <munder><mo largeop="true" movablelimits="false">&sum;</mo><mrow><mi>v</mi><mo>&isin;</mo><mi>&#x1D4B1;</mi></mrow></munder>
+          <munder><mo largeop="true" movablelimits="false">&sum;</mo><mrow><mi>p</mi><mo>&isin;</mo><mi>&#x1D4AB;</mi></mrow></munder>
+          <msub><mi>T</mi><mrow><mi>i</mi><mi>d</mi></mrow></msub>
+          <msub><mi>&alpha;</mi><mrow><mi>i</mi><mi>d</mi></mrow></msub>
+        </math>
+        <p class="formula-note">with <math><mi>&#x1D4B1;</mi></math> the training views and <math><mi>&#x1D4AB;</mi></math> the pixels of a view</p>
+      </div>
+      <p class="text">
+        Two optional refinements: an <b>octree</b> spreads the order over space so that sparse regions such as the
+        background fill in earlier, and <b>frustum prioritisation</b> sends the splats in front of the viewer's starting
+        pose first.
+      </p>
+    </section>
+
+    <section class="section" id="results">
+      <h2>Quality while loading</h2>
+      <figure class="results-chart">
+        <img src="img/paper_metrics.svg" alt="SSIM, PSNR and LPIPS against the percentage of loaded splats on bonsai, bicycle, truck and garden, for PRoGS, PRoGS with octree, antimatter15 and three.js orders" width="1152" height="864" loading="lazy">
+        <figcaption>
+          From the paper: quality against the share of splats loaded on four scenes from Mip-NeRF 360 and Tanks&amp;Temples,
+          measured against the full reconstruction on the test views. contr = PRoGS, contr_octree = PRoGS with the octree
+          refinement, antimatter = the antimatter15 viewer, treejs = the three.js viewer (loads from the centre). PSNR is
+          capped at 100 once the whole scene is loaded.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="tool">
+      <h2>Demo: order your own scene</h2>
+      <p class="text">
+        Reorder a trained 3DGS model so that it loads progressively. Everything runs in your browser (on the GPU with
+        WebGPU); your files are never uploaded.
+      </p>
+
+      <div class="tool">
+        <div class="step">
+          <h3>1. Load a trained 3DGS model</h3>
+          <label class="drop" id="drop">
+            Drop <b>point_cloud.ply</b> here, or click to choose it.
+            Add the model's <b>cameras.json</b> (or COLMAP <b>cameras</b> + <b>images</b>) if you have them; otherwise the tool places cameras around the scene.
+            <input type="file" id="files" multiple accept=".ply,.json,.txt,.bin">
+          </label>
+          <p class="file-info"><span id="ply-info"></span> <span id="cam-info"></span></p>
+        </div>
+
+        <div class="step" id="views-step" hidden>
+          <h3>2. Check the views</h3>
+          <p class="hint">
+            PRoGS ranks splats by how much they show in these views. Click a camera to leave it out, for example one under
+            the ground, and click it again to bring it back. Double-click a camera to look through it.
+          </p>
+          <div class="toolbar">
+            <label id="view-source-wrap">Views <select id="view-source">
+              <option value="poses">loaded cameras</option>
+              <option value="sampled">placed around the scene</option>
+            </select></label>
+            <label id="sample-half-wrap"><input type="checkbox" id="sample-half"> upper half only</label>
+            <button class="button secondary small" id="views-all" type="button">Use all</button>
+            <span class="view-info" id="view-info" role="status"></span>
+          </div>
+          <div class="stage-slot" id="slot-views"></div>
+        </div>
+
+        <div class="step" id="compute-step" hidden>
+          <h3>3. Compute the PRoGS order</h3>
+          <button class="button" id="compute" disabled>Compute</button>
+          <progress id="progress" value="0" max="1" hidden></progress>
+          <p class="status" id="status" role="status">Load a .ply to start.</p>
+          <details class="advanced">
+            <summary>Settings</summary>
+            <div class="options">
+              <label>Contributions kept per pixel (K)
+                <input type="number" id="topk" value="20" min="0" max="32">
+                <span class="hint">20 in the paper; 0 keeps all</span>
+              </label>
+              <label>Render width (pixels)
+                <input type="number" id="render-width" value="800" min="0" step="16">
+                <span class="hint">lower is faster; 0 = the cameras' full size</span>
+              </label>
+              <label>At most this many views
+                <input type="number" id="max-views" value="0" min="0">
+                <span class="hint">0 = all; spread evenly otherwise</span>
+              </label>
+              <label>Octree depth
+                <input type="number" id="octree-depth" value="3" min="1" max="7">
+                <span class="hint">for "PRoGS + octree"; 3 in the paper</span>
+              </label>
+            </div>
+            <p class="options-title">Cameras placed around the scene (when there are no poses)</p>
+            <div class="options">
+              <label>Number of cameras
+                <input type="number" id="sample-n" value="100" min="1" max="2000">
+                <span class="hint">spread evenly over a sphere</span>
+              </label>
+              <label>Distance
+                <input type="number" id="sample-dist" value="2" min="0.05" step="0.1">
+                <span class="hint">× the estimated scene radius (<span id="scene-radius"></span>)</span>
+              </label>
+              <label>Field of view (degrees)
+                <input type="number" id="sample-fov" value="60" min="10" max="150">
+              </label>
+              <label>Up axis
+                <select id="sample-up">
+                  <option value="-y">−Y (COLMAP)</option>
+                  <option value="+y">+Y</option>
+                  <option value="+z">+Z (Blender)</option>
+                  <option value="-z">−Z</option>
+                  <option value="+x">+X</option>
+                  <option value="-x">−X</option>
+                </select>
+              </label>
+            </div>
+            <div class="options">
+              <label class="check"><input type="checkbox" id="use-gpu" checked> Use the GPU (WebGPU) when the browser supports it</label>
+              <label class="check"><input type="checkbox" id="exclude-test"> Leave out the 3DGS test cameras (every 8th image, as with <code>--eval</code>)</label>
+            </div>
+          </details>
+        </div>
+
+        <div class="step" id="preview" hidden>
+          <h3>4. Compare and download</h3>
+          <div class="toolbar">
+            <label><select id="order-a" aria-label="Order on the left"></select></label>
+            <span>vs</span>
+            <label><select id="order-b" aria-label="Order on the right"></select></label>
+          </div>
+          <div class="amount">
+            <label for="amount">Loaded</label>
+            <input type="range" id="amount" min="0" max="1000" value="100">
+            <output id="amount-label" for="amount"></output>
+            <button class="button secondary small" id="play" type="button">Play</button>
+          </div>
+          <div class="stage-slot" id="slot-preview"></div>
+          <div class="toolbar download-row">
+            <label>Download <select id="download-order"></select></label>
+            <label><select id="download-format" aria-label="File format">
+              <option value="ply">as .ply (3DGS)</option>
+              <option value="splat">as .splat (antimatter15)</option>
+            </select></label>
+            <label><input type="checkbox" id="download-partial"> only the loaded part</label>
+            <button class="button" id="download" type="button" disabled>Download</button>
+          </div>
+          <p class="hint">
+            Viewers that draw splats in file order while the file downloads then show the scene progressively; the .ply keeps
+            every attribute, only the row order changes.
+            <button class="linklike" id="measure" type="button" disabled>Measure PSNR on this view</button> ·
+            <button class="linklike" id="download-contrib" type="button" disabled>Download the scores (.bin)</button>
+          </p>
+          <div class="chart" id="chart" hidden></div>
+        </div>
+      </div>
+      <div hidden>
+        <div class="stage" id="stage">
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="canvas" aria-label="The scene, with the chosen share of splats"></canvas>
+            <canvas id="overlay" aria-hidden="true"></canvas>
+          </div>
+          <span class="tag left" id="label-a"></span>
+          <span class="tag right" id="label-b" hidden></span>
+          <span class="tag bottom" id="hover-tag" hidden></span>
+          <div class="stage-buttons">
+            <button type="button" id="overview" title="Back to the overview">Overview</button>
+            <button type="button" id="background" title="Switch the background">White background</button>
+          </div>
+          <div class="legend-views" id="legend-views">
+            <span><i style="background:#ffd23f"></i>used</span>
+            <span><i style="background:#ff4d4d"></i>left out</span>
+            <span><i style="background:#aaa"></i>skipped (settings)</span>
+          </div>
+        </div>
+      </div>
+      <p class="hint">
+        The tool follows the 3DGS rasterizer step by step but renders at 800 pixels wide by default, so its scores
+        approximate those of the code release, which renders at the training resolution (render width 0 in the settings).
+      </p>
+    </section>
+
+    <section class="section" id="bibtex">
+      <h2>BibTeX</h2>
+      <div class="bibtex">
+        <button class="copy-button" id="copy-bibtex" type="button">Copy</button>
+        <pre id="bibtex-entry">@InProceedings{Zoomers_2025_WACV,
+    author    = {Zoomers, Brent and Wijnants, Maarten and Molenaers, Ivan and Vanherck, Joni and Put, Jeroen and Jorissen, Lode and Michiels, Nick},
+    title     = {{PRoGS}: Progressive Rendering of Gaussian Splats},
+    booktitle = {Proceedings of the Winter Conference on Applications of Computer Vision (WACV)},
+    year      = {2025}
+}</pre>
+      </div>
+    </section>
+
+    <section class="section" id="acknowledgements">
+      <h2>Acknowledgements</h2>
+      <p class="text">
+        This research was funded by the FWO fellowship grant (1SHDZ24N), the European Union's HORIZON MAX-R project (101070072),
+        the Flanders Make SBO project XRTwin (R-12528) and the Special Research Fund (BOF) of Hasselt University (R-14360),
+        and made possible by MAXVR-INFRA.
+        It builds on <a href="https://github.com/graphdeco-inria/gaussian-splatting">3D Gaussian Splatting</a>.
+      </p>
+    </section>
+
+  </main>
+
+  <footer class="footer"></footer>
+
+  <script type="module" src="js/app.js"></script>
+  <script>
+  (function () {
+    var button = document.getElementById('copy-bibtex'), entry = document.getElementById('bibtex-entry');
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(entry.textContent).then(function () {
+        button.textContent = 'Copied';
+        setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

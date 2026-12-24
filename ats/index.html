@@ -17,6 +17,17 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- back to homepage -->
+<style>
+  .home-pill{position:fixed;top:14px;left:14px;z-index:1000;display:inline-flex;align-items:center;gap:6px;padding:8px 14px 8px 11px;
+    border-radius:999px;background:#fff;color:#1a1a1a!important;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    text-decoration:none!important;box-shadow:0 1px 3px rgba(0,0,0,.18),0 4px 14px rgba(0,0,0,.10);transition:transform .12s,box-shadow .12s}
+  .home-pill:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.2),0 8px 20px rgba(0,0,0,.12)}
+  .home-pill svg{width:16px;height:16px}
+  @media (prefers-color-scheme:dark){.home-pill{background:#23262b;color:#eee!important}}
+  @media print{.home-pill{display:none}}
+</style>
+<a class="home-pill" href="../index.html" aria-label="Back to the homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Homepage</a>
   <main class="page">
 
     <header class="hero">

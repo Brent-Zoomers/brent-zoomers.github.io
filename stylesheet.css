@@ -715,3 +715,85 @@ footer {
     height: 140px;
   }
 }
+
+/* ---------------------------------------------------------------- BibTeX */
+.bib-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bib-button:hover {
+  color: var(--link-hover);
+}
+
+.bib {
+  position: relative;
+  margin-top: 10px;
+}
+
+.bib pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card-hover);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.bib-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- experience */
+.sub-head {
+  margin: 26px 0 4px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sub-head:first-child {
+  margin-top: 10px;
+}
+
+.year-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.year-list li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 0.95rem;
+}
+
+.reviewing {
+  margin: 8px 0 28px;
+  font-size: 0.95rem;
+}
+
+/* the text column of a paper may shrink below its widest line, so long BibTeX lines scroll inside their box */
+.pub .body {
+  min-width: 0;
+}

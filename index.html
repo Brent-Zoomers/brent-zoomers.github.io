@@ -12,10 +12,28 @@
   <meta property="og:description" content="PhD student at Hasselt University working on novel view synthesis, Gaussian and triangle splatting.">
   <meta property="og:image" content="https://brent-zoomers.github.io/images/brent.jpg">
   <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Brent Zoomers",
+    "url": "https://brent-zoomers.github.io/",
+    "image": "https://brent-zoomers.github.io/images/brent.jpg",
+    "jobTitle": "PhD student",
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "Hasselt University"},
+    "alumniOf": {"@type": "CollegeOrUniversity", "name": "Hasselt University"},
+    "knowsAbout": ["Novel view synthesis", "Gaussian splatting", "Triangle splatting", "3D computer vision"],
+    "sameAs": [
+      "https://scholar.google.com/citations?user=OPatO_AAAAAJ",
+      "https://github.com/Brent-Zoomers",
+      "https://x.com/brent_zoomers"
+    ]
+  }
+  </script>
   <link rel="icon" href="images/favicon/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png">
   <link rel="apple-touch-icon" href="images/favicon/apple-touch-icon.png">
-  <link rel="stylesheet" href="stylesheet.css?v=10">
+  <link rel="stylesheet" href="stylesheet.css?v=11">
   <script>
     // theme: the visitor's choice (kept in this browser) or else the system setting; set before the page paints
     (() => {
@@ -76,7 +94,7 @@
 
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button type="button" role="tab" id="tab-research" aria-controls="research" aria-selected="true">Research</button>
-      <button type="button" role="tab" id="tab-education" aria-controls="education" aria-selected="false">Education</button>
+      <button type="button" role="tab" id="tab-experience" aria-controls="experience" aria-selected="false">Experience</button>
     </nav>
 
     <section class="research" id="research" role="tabpanel" aria-labelledby="tab-research">
@@ -90,7 +108,7 @@
 
       <article class="pub selected">
         <a class="thumb" href="./ats/index.html" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/ats_thumb.jpg" alt="">
+          <img src="images/thumbs/ats_thumb.jpg" alt="ATS: teaser image">
           <video class="hover" muted loop playsinline preload="none" src="images/ats_orbit.mp4"></video>
         </a>
         <div class="body">
@@ -98,12 +116,21 @@
           <p class="authors"><span class="me">Brent Zoomers</span>, Joni Vanherck, Leander Winters, Jeroen Put, Lode Jorissen, Nick Michiels</p>
           <p class="venue"><span>arXiv, 2026</span></p>
           <p class="desc">We integrate each Triangle Splatting primitive exactly over the pixel in closed form. This anti-aliases existing models without retraining, flickers less than 2&times;2 supersampling, and enables multi-scale training.</p>
-          <p class="links"><a class="primary" href="./ats/index.html">project page</a> <a href="https://arxiv.org/abs/2611.22512">arXiv</a></p>
+          <p class="links"><a class="primary" href="./ats/index.html">project page</a> <a href="https://arxiv.org/abs/2611.22512">arXiv</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@misc{zoomers2026atsantialiasedtrianglesplatting,
+  title         = {ATS: Anti-Aliased Triangle Splatting with Exact Per-Primitive Integrals},
+  author        = {Brent Zoomers and Joni Vanherck and Leander Winters and Jeroen Put and Lode Jorissen and Nick Michiels},
+  year          = {2026},
+  eprint        = {2611.22512},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2611.22512}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub">
         <a class="thumb" href="https://www.researchgate.net/publication/417186842_LoC-IN_Real-Time_Localization_of_Cameras_in_Neural_Rendered_Prior_LiDAR_Maps" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/locin_def.jpg" alt="">
+          <img src="images/thumbs/locin_def.jpg" alt="LoC-IN: teaser image">
           <img class="hover" src="images/thumbs/locin_hov.jpg" alt="">
         </a>
         <div class="body">
@@ -111,24 +138,36 @@
           <p class="authors">Joni Vanherck, Steven Moonen, <span class="me">Brent Zoomers</span>, Kobe Werner, Jeroen Put, Lode Jorissen, Nick Michiels</p>
           <p class="venue"><span>RA-L, 2026</span></p>
           <p class="desc">We propose a real-time method for localizing a camera within a pre-captured, highly accurate colored LiDAR point cloud that bypasses drift by using a recent neural rendering method.</p>
-          <p class="links"><a href="https://arxiv.org/abs/2511.16349">arXiv</a></p>
+          <p class="links"><a href="https://arxiv.org/abs/2511.16349">arXiv</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@article{vanherck2026locin,
+  title   = {LoC-IN: Real-Time Localization of Cameras in Neural Rendered Prior LiDAR Maps},
+  author  = {Vanherck, Joni and Moonen, Steven and Zoomers, Brent and Werner, Kobe and Put, Jeroen and Jorissen, Lode and Michiels, Nick},
+  journal = {IEEE Robotics and Automation Letters},
+  year    = {2026}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub">
         <a class="thumb" href="https://github.com/UHasselt-DigitalFutureLab/Diverse" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/diverse.jpg" alt="">
+          <img src="images/thumbs/diverse.jpg" alt="DIVERSE: teaser image">
         </a>
         <div class="body">
           <h3><a href="https://github.com/UHasselt-DigitalFutureLab/Diverse">DIVERSE: Disagreement-Inducing Vector Evolution for Rashomon Set Exploration</a></h3>
           <p class="authors">Gilles Eerlings, <span class="me">Brent Zoomers</span>, Jori Liesenborgs, Gustavo Rovelo Ruiz, Kris Luyten</p>
           <p class="venue"><span>ICLR, 2026</span></p>
           <p class="desc">We propose a framework for systematically exploring the Rashomon set of deep neural networks, the collection of models that match a reference model's accuracy while differing in their predictive behavior.</p>
-          <p class="links"><a href="https://arxiv.org/abs/2601.20627">arXiv</a></p>
+          <p class="links"><a href="https://arxiv.org/abs/2601.20627">arXiv</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@inproceedings{eerlings2026diverse,
+  title     = {DIVERSE: Disagreement-Inducing Vector Evolution for Rashomon Set Exploration},
+  author    = {Eerlings, Gilles and Zoomers, Brent and Liesenborgs, Jori and Rovelo Ruiz, Gustavo and Luyten, Kris},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2026}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub selected">
         <a class="thumb" href="./nvgs/index.html" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/025.jpg" alt="">
+          <img src="images/thumbs/025.jpg" alt="NVGS: teaser image">
           <img class="hover" src="images/thumbs/r.jpg" alt="">
         </a>
         <div class="body">
@@ -136,24 +175,38 @@
           <p class="authors"><span class="me">Brent Zoomers</span>, Florian Hahlbohm, Joni Vanherck, Lode Jorissen, Marcus Magnor, Nick Michiels</p>
           <p class="venue"><span>CVPR, 2026</span> <span class="award">Efficient CVPR Award</span></p>
           <p class="desc">We propose a novel pipeline for rendering large composed scenes consisting of 3DGS assets. By baking visibility data into a lightweight MLP, and using our novel instanced rasterizer tailored for 3DGS, we allow faster rendering and drastically lower VRAM usage.</p>
-          <p class="links"><a class="primary" href="./nvgs/index.html">project page</a> <a href="https://arxiv.org/abs/2511.19202">arXiv</a> <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Zoomers_NVGS_Neural_Visibility_for_Occlusion_Culling_in_3D_Gaussian_Splatting_CVPR_2026_paper.pdf">paper</a> <a href="https://github.com/UHasselt-DigitalFutureLab/NVGSTrainer">code (Trainer)</a> <a href="https://github.com/UHasselt-DigitalFutureLab/NVGSViewer">code (Viewer)</a></p>
+          <p class="links"><a class="primary" href="./nvgs/index.html">project page</a> <a href="https://arxiv.org/abs/2511.19202">arXiv</a> <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Zoomers_NVGS_Neural_Visibility_for_Occlusion_Culling_in_3D_Gaussian_Splatting_CVPR_2026_paper.pdf">paper</a> <a href="https://github.com/UHasselt-DigitalFutureLab/NVGSTrainer">code (Trainer)</a> <a href="https://github.com/UHasselt-DigitalFutureLab/NVGSViewer">code (Viewer)</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@InProceedings{Zoomers_2026_CVPR,
+  author    = {Zoomers, Brent and Hahlbohm, Florian and Vanherck, Joni and Jorissen, Lode and Magnor, Marcus and Michiels, Nick},
+  title     = {NVGS: Neural Visibility for Occlusion Culling in 3D Gaussian Splatting},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  month     = {June},
+  year      = {2026},
+  pages     = {29824-29833}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub selected">
         <a class="thumb" href="https://arxiv.org/abs/2502.11618" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/neuralpc.jpg" alt="">
+          <img src="images/thumbs/neuralpc.jpg" alt="Real-time Neural Rendering of LiDAR Point Clouds: teaser image">
         </a>
         <div class="body">
           <h3><a href="https://arxiv.org/abs/2502.11618">Real-time Neural Rendering of LiDAR Point Clouds</a></h3>
           <p class="authors">Joni Vanherck*, <span class="me">Brent Zoomers*</span>, Tom Mertens, Lode Jorissen, Nick Michiels</p>
           <p class="venue"><span>Eurographics, 2025</span></p>
           <p class="desc">Real-time rendering of point clouds by using depth-filter that preserves edges, after which we utilize a pre-trained UNet for hole filling. Due to the edge preserving nature of the depth filter, this image allows feature matching between these renders and actual images.</p>
-          <p class="links"><a href="https://arxiv.org/abs/2502.11618">arXiv</a> <a href="https://github.com/EDM-Research/Real-time-Neural-Rendering-of-LiDAR-Point-Clouds">code</a></p>
+          <p class="links"><a href="https://arxiv.org/abs/2502.11618">arXiv</a> <a href="https://github.com/EDM-Research/Real-time-Neural-Rendering-of-LiDAR-Point-Clouds">code</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@inproceedings{vanherck2025lidar,
+  title     = {Real-time Neural Rendering of LiDAR Point Clouds},
+  author    = {Vanherck, Joni and Zoomers, Brent and Mertens, Tom and Jorissen, Lode and Michiels, Nick},
+  booktitle = {Eurographics 2025 -- Short Papers},
+  year      = {2025}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub selected">
         <a class="thumb" href="./progs/index.html" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/progs_still.jpg" alt="">
+          <img src="images/thumbs/progs_still.jpg" alt="PRoGS: teaser image">
           <video class="hover" muted loop playsinline preload="none" src="images/progs_loading.mp4"></video>
         </a>
         <div class="body">
@@ -161,84 +214,133 @@
           <p class="authors"><span class="me">Brent Zoomers</span>, Maarten Wijnants, Ivan Molenaers, Joni Vanherck, Jeroen Put, Lode Jorissen, Nick Michiels</p>
           <p class="venue"><span>WACV, 2025</span></p>
           <p class="desc">By considering the contribution of each Gaussian, we can better prioritize which Gaussians to render first, giving a better representation of the scene sooner.</p>
-          <p class="links"><a class="primary" href="./progs/index.html">project page</a> <a class="primary" href="./progs/index.html#tool">Demo</a> <a href="https://arxiv.org/abs/2409.01761">arXiv</a> <a href="https://www.openaccess.thecvf.com/content/WACV2025/html/Zoomers_PRoGS_Progressive_Rendering_of_Gaussian_Splats_WACV_2025_paper.html">paper</a></p>
+          <p class="links"><a class="primary" href="./progs/index.html">project page</a> <a class="primary" href="./progs/index.html#tool">Demo</a> <a href="https://arxiv.org/abs/2409.01761">arXiv</a> <a href="https://www.openaccess.thecvf.com/content/WACV2025/html/Zoomers_PRoGS_Progressive_Rendering_of_Gaussian_Splats_WACV_2025_paper.html">paper</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@InProceedings{Zoomers_2025_WACV,
+  author    = {Zoomers, Brent and Wijnants, Maarten and Molenaers, Ivan and Vanherck, Joni and Put, Jeroen and Jorissen, Lode and Michiels, Nick},
+  title     = {{PRoGS}: Progressive Rendering of Gaussian Splats},
+  booktitle = {Proceedings of the Winter Conference on Applications of Computer Vision (WACV)},
+  year      = {2025}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub selected">
         <a class="thumb" href="https://arxiv.org/abs/2504.08473" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/cutnsplat.jpg" alt="">
+          <img src="images/thumbs/cutnsplat.jpg" alt="Cut-and-splat: teaser image">
         </a>
         <div class="body">
           <h3><a href="https://arxiv.org/abs/2504.08473">Cut-and-splat: Leveraging gaussian splatting for synthetic data generation</a></h3>
           <p class="authors">Bram Vanherle, <span class="me">Brent Zoomers</span>, Jeroen Put, Frank Van Reeth, Nick Michiels</p>
           <p class="venue"><span>ROBOVIS, 2025</span> <span class="award">Best Paper Award</span></p>
           <p class="desc">Synthetic data generation using 3D Gaussian Splatting by pasting 3DGS objects into custom environments.</p>
-          <p class="links"><a href="https://arxiv.org/abs/2504.08473">arXiv</a> <a href="https://zenodo.org/records/15516933">code</a></p>
+          <p class="links"><a href="https://arxiv.org/abs/2504.08473">arXiv</a> <a href="https://zenodo.org/records/15516933">code</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@inproceedings{vanherle2025cutandsplat,
+  title     = {Cut-and-Splat: Leveraging Gaussian Splatting for Synthetic Data Generation},
+  author    = {Vanherle, Bram and Zoomers, Brent and Put, Jeroen and Van Reeth, Frank and Michiels, Nick},
+  booktitle = {International Conference on Robotics, Computer Vision and Intelligent Systems (ROBOVIS)},
+  year      = {2025}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub">
         <a class="thumb" href="https://link.springer.com/article/10.1007/s10055-024-01089-7" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/mirror.jpg" alt="">
+          <img src="images/thumbs/mirror.jpg" alt="Projector-camera calibration with non-overlapping fields of view using a planar mirror: teaser image">
         </a>
         <div class="body">
           <h3><a href="https://link.springer.com/article/10.1007/s10055-024-01089-7">Projector-camera calibration with non-overlapping fields of view using a planar mirror</a></h3>
           <p class="authors">Joni Vanherck, Lode Jorissen, <span class="me">Brent Zoomers</span>, Nick Michiels</p>
           <p class="venue"><span>Virtual Reality, 2025</span></p>
           <p class="desc">Calibration of a projector and a camera with non-overlapping fields of view using a planar mirror.</p>
-          <p class="links"><a href="https://link.springer.com/article/10.1007/s10055-024-01089-7">Springer</a></p>
+          <p class="links"><a href="https://link.springer.com/article/10.1007/s10055-024-01089-7">Springer</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@article{vanherck2025projector,
+  title   = {Projector-camera calibration with non-overlapping fields of view using a planar mirror},
+  author  = {Vanherck, Joni and Jorissen, Lode and Zoomers, Brent and Michiels, Nick},
+  journal = {Virtual Reality},
+  year    = {2025},
+  doi     = {10.1007/s10055-024-01089-7}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub">
         <a class="thumb" href="https://link.springer.com/chapter/10.1007/978-3-031-71707-9_3" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/large_area.jpg" alt="">
+          <img src="images/thumbs/large_area.jpg" alt="Large-Area Spatially Aligned Anchors: teaser image">
         </a>
         <div class="body">
           <h3><a href="https://link.springer.com/chapter/10.1007/978-3-031-71707-9_3">Large-Area Spatially Aligned Anchors</a></h3>
           <p class="authors">Joni Vanherck, Lode Jorissen, <span class="me">Brent Zoomers</span>, Nick Michiels</p>
           <p class="venue"><span>XR Salento, 2024</span></p>
           <p class="desc">Accurate tracking in large environments using spatial anchors.</p>
-          <p class="links"><a href="https://link.springer.com/chapter/10.1007/978-3-031-71707-9_3">Springer</a></p>
+          <p class="links"><a href="https://link.springer.com/chapter/10.1007/978-3-031-71707-9_3">Springer</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@inproceedings{vanherck2024anchors,
+  title     = {Large-Area Spatially Aligned Anchors},
+  author    = {Vanherck, Joni and Jorissen, Lode and Zoomers, Brent and Michiels, Nick},
+  booktitle = {Extended Reality (XR Salento 2024)},
+  publisher = {Springer},
+  year      = {2024},
+  doi       = {10.1007/978-3-031-71707-9_3}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub">
         <a class="thumb" href="https://link.springer.com/chapter/10.1007/978-3-031-66705-3_2" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/brains.jpg" alt="">
+          <img src="images/thumbs/brains.jpg" alt="Brains Over Brawn: teaser image">
         </a>
         <div class="body">
           <h3><a href="https://link.springer.com/chapter/10.1007/978-3-031-66705-3_2">Brains Over Brawn: Small AI Labs in the Age of Datacenter-Scale Compute</a></h3>
           <p class="authors">Jeroen Put, Nick Michiels, Bram Vanherle, <span class="me">Brent Zoomers</span></p>
           <p class="venue"><span>DeLTA, 2024</span></p>
           <p class="desc">Position paper on the future of small AI labs.</p>
-          <p class="links"><a href="https://link.springer.com/chapter/10.1007/978-3-031-66705-3_2">Springer</a></p>
+          <p class="links"><a href="https://link.springer.com/chapter/10.1007/978-3-031-66705-3_2">Springer</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@inproceedings{put2024brains,
+  title     = {Brains Over Brawn: Small AI Labs in the Age of Datacenter-Scale Compute},
+  author    = {Put, Jeroen and Michiels, Nick and Vanherle, Bram and Zoomers, Brent},
+  booktitle = {Deep Learning Theory and Applications (DeLTA 2024)},
+  publisher = {Springer},
+  year      = {2024},
+  doi       = {10.1007/978-3-031-66705-3_2}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub selected">
         <a class="thumb" href="https://documentserver.uhasselt.be/handle/1942/41266" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/mapr.jpg" alt="">
+          <img src="images/thumbs/mapr.jpg" alt="Incorporating view-dependent effects into point clouds (Master&#x27;s Thesis): teaser image">
         </a>
         <div class="body">
           <h3><a href="https://documentserver.uhasselt.be/handle/1942/41266">Incorporating view-dependent effects into point clouds (Master's Thesis)</a></h3>
           <p class="authors"><span class="me">Brent Zoomers</span></p>
           <p class="venue"><span>2023</span></p>
           <p class="desc">OpenGL implementation of an Unstructured-Lumigraph-inspired approach to render view-dependent effects in real-time for point clouds.</p>
-          <p class="links"><a href="https://documentserver.uhasselt.be/handle/1942/41266">thesis</a></p>
+          <p class="links"><a href="https://documentserver.uhasselt.be/handle/1942/41266">thesis</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@mastersthesis{zoomers2023viewdependent,
+  title  = {Incorporating view-dependent effects into point clouds},
+  author = {Zoomers, Brent},
+  school = {Hasselt University},
+  year   = {2023},
+  url    = {https://documentserver.uhasselt.be/handle/1942/41266}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
       <article class="pub selected">
         <a class="thumb" href="https://ieeexplore.ieee.org/document/9687239" tabindex="-1" aria-hidden="true">
-          <img src="images/thumbs/slfrender.jpg" alt="">
+          <img src="images/thumbs/slfrender.jpg" alt="Adaptive streaming and rendering of static light fields in the web browser: teaser image">
         </a>
         <div class="body">
           <h3><a href="https://ieeexplore.ieee.org/document/9687239">Adaptive streaming and rendering of static light fields in the web browser</a></h3>
           <p class="authors">Hendrik Lievens, Maarten Wijnants, <span class="me">Brent Zoomers</span>, Jeroen Put, Nick Michiels, Peter Quax, Wim Lamotte</p>
           <p class="venue"><span>IC3D, 2021</span></p>
           <p class="desc">Static light-field rendering in the web browser.</p>
-          <p class="links"><a href="https://ieeexplore.ieee.org/document/9687239">IEEE Xplore</a></p>
+          <p class="links"><a href="https://ieeexplore.ieee.org/document/9687239">IEEE Xplore</a> <button type="button" class="bib-button" aria-expanded="false">BibTeX</button></p>
+          <div class="bib" hidden><pre>@inproceedings{lievens2021lightfields,
+  title     = {Adaptive streaming and rendering of static light fields in the web browser},
+  author    = {Lievens, Hendrik and Wijnants, Maarten and Zoomers, Brent and Put, Jeroen and Michiels, Nick and Quax, Peter and Lamotte, Wim},
+  booktitle = {International Conference on 3D Immersion (IC3D)},
+  year      = {2021}
+}</pre><button type="button" class="bib-copy">Copy</button></div>
         </div>
       </article>
     </section>
 
-    <section class="education" id="education" role="tabpanel" aria-labelledby="tab-education" hidden>
+    <section class="education" id="experience" role="tabpanel" aria-labelledby="tab-experience" hidden>
+      <h3 class="sub-head">Research and education</h3>
       <ol class="timeline">
         <li><img class="logo" src="images/logos/snu.png" alt="" width="56" height="56"><div><h3>Research internship</h3><p class="edu-place">Seoul National University, Korea</p><p class="edu-details">Hosted by Prof. Dr. Jaesik Park.</p></div><span class="date">Nov 2026 – now</span></li>
         <li><img class="logo" src="images/logos/tubs.png" alt="" width="56" height="56"><div><h3>Research internship</h3><p class="edu-place">TU Braunschweig, Germany</p><p class="edu-details">Hosted by Prof. Dr.-Ing. Marcus Magnor.</p></div><span class="date">Sep 2025 – Feb 2026</span></li>
@@ -246,11 +348,21 @@
         <li><img class="logo" src="images/logos/uhasselt.png" alt="" width="56" height="56"><div><h3>Master's degree in Computer Science</h3><p class="edu-place">Hasselt University, Belgium</p><p class="edu-details">Thesis: <a href="https://documentserver.uhasselt.be/handle/1942/41266">Incorporating view-dependent effects into point clouds</a>.</p></div><span class="date">2021 – 2023</span></li>
         <li><img class="logo" src="images/logos/uhasselt.png" alt="" width="56" height="56"><div><h3>Bachelor's degree in Computer Science</h3><p class="edu-place">Hasselt University, Belgium</p></div><span class="date">2018 – 2021</span></li>
       </ol>
+      <h3 class="sub-head">Awards and grants</h3>
+      <ul class="year-list">
+          <li><span class="date">2026</span><span>Efficient CVPR Award, CVPR</span></li>
+          <li><span class="date">2025</span><span>Best Paper Award, ROBOVIS</span></li>
+          <li><span class="date">2023</span><span>Award for Meritorious Achievement, Hasselt University</span></li>
+          <li><span class="date">2023</span><span>FWO-SB Fellowship (nationally competitive PhD grant, Belgium)</span></li>
+          <li><span class="date">2023</span><span>Special Research Fund (BOF), Hasselt University</span></li>
+      </ul>
+      <h3 class="sub-head">Reviewing</h3>
+      <p class="reviewing">CVPR (2024, 2026, 2027), ECCV 2026, ICLR 2027, BMVC 2026, Eurographics 2027</p>
     </section>
   </main>
 
   <footer>
-    Based on the <a href="https://jonbarron.info/">website of Jon Barron</a>.
+    Last updated December 2026. Based on the <a href="https://jonbarron.info/">website of Jon Barron</a>.
   </footer>
 
   <script>
@@ -261,7 +373,7 @@
       pub.addEventListener("mouseenter", () => video.play().catch(() => {}));
       pub.addEventListener("mouseleave", () => video.pause());
     }
-    // Research / Education tabs (#education opens the second one)
+    // Research / Experience tabs (#experience, or the older #education, opens the second one)
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const show = (id) => {
       for (const t of tabs) {
@@ -275,7 +387,25 @@
       show(id);
       history.replaceState(null, "", id === "research" ? location.pathname : "#" + id);
     });
-    if (location.hash === "#education") show("education");
+    if (location.hash === "#experience" || location.hash === "#education") show("experience");
+    // BibTeX: show the entry under the paper, copy it on request
+    for (const pub of document.querySelectorAll(".pub")) {
+      const btn = pub.querySelector(".bib-button"), box = pub.querySelector(".bib");
+      if (!btn) continue;
+      btn.addEventListener("click", () => {
+        box.hidden = !box.hidden;
+        btn.setAttribute("aria-expanded", !box.hidden);
+      });
+      const copy = box.querySelector(".bib-copy");
+      copy.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(box.querySelector("pre").textContent); copy.textContent = "Copied"; }
+        catch {  // clipboard blocked: select the entry so Ctrl+C / Cmd+C copies it
+          const range = document.createRange(); range.selectNodeContents(box.querySelector("pre"));
+          getSelection().removeAllRanges(); getSelection().addRange(range); copy.textContent = "Press Ctrl+C";
+        }
+        setTimeout(() => (copy.textContent = "Copy"), 1500);
+      });
+    }
     // portrait: rest on it for two seconds
     const pw = document.getElementById("portrait");
     let timers = [];

@@ -1,6 +1,6 @@
 // Views for the contribution pass: sampled ones when no poses are given, plus the
 // camera overlay (frustums) used to inspect them and to leave views out by clicking.
-import { cameraCenter } from "./cameras.js";
+import { cameraCenter } from "./cameras.js?v=6";
 
 // Centre and radius of the main content. The smallest quarter of the opaque splats marks
 // the detailed part of the scene: in unbounded captures the background is made of a few
@@ -135,21 +135,22 @@ export function pick(apex, x, y, radius) {
   return best;
 }
 
+// The cameras' average up direction.
+export function averageUp(cameras) {
+  const u = [0, 0, 0];
+  for (const cam of cameras) for (let k = 0; k < 3; k++) u[k] -= cam.R[3 + k];
+  return Math.hypot(...u) > 1e-6 ? norm(u) : [0, -1, 0];
+}
+
 // A camera outside the whole rig, looking at the scene centre from above at an angle,
-// so that every view in `cameras` is on screen. `up` is a world direction, or null to
-// take the cameras' average up direction.
-export function overviewCamera(ext, cameras, up, W = 1000, H = 625) {
+// so that every view in `cameras` is on screen. `u` is the scene's up direction.
+export function overviewCamera(ext, cameras, u, W = 1000, H = 625) {
   const c = ext.centre;
-  let u = up, mean = [0, 0, 0], reach = ext.radius;
+  let mean = [0, 0, 0], reach = ext.radius;
   for (const cam of cameras) {
     const C = cameraCenter(cam);
     for (let k = 0; k < 3; k++) mean[k] += (C[k] - c[k]) / cameras.length;
     reach = Math.max(reach, Math.hypot(C[0] - c[0], C[1] - c[1], C[2] - c[2]));
-  }
-  if (!u) {
-    u = [0, 0, 0];
-    for (const cam of cameras) for (let k = 0; k < 3; k++) u[k] -= cam.R[3 + k];
-    u = Math.hypot(...u) > 1e-6 ? norm(u) : [0, -1, 0];
   }
   // horizontal part: towards where the cameras are on average, else any direction
   let h = [0, 1, 2].map((k) => mean[k] - dot(mean, u) * u[k]);

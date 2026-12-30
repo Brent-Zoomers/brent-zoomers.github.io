@@ -1,15 +1,16 @@
 // PRoGS web tool: everything runs locally in the browser; no file is uploaded.
-import { parsePly, orderedPlyBlob, orderedSplatBlob } from "./ply.js";
-import { parseCamerasJson, parseColmapText, parseColmapBinary, cameraCenter } from "./cameras.js";
-import { progsOrder, octreeOrder, antimatterOrder, distanceOrder } from "./ordering.js";
-import { SplatViewer } from "./viewer.js";
-import { GpuContribution } from "./gpu_contrib.js";
-import { sceneExtent, fibonacciViews, drawCameras, pick, overviewCamera, UP_AXES } from "./views.js";
+import { parsePly, orderedPlyBlob, orderedSplatBlob } from "./ply.js?v=6";
+import { parseCamerasJson, parseColmapText, parseColmapBinary, cameraCenter } from "./cameras.js?v=6";
+import { progsOrder, octreeOrder, antimatterOrder, distanceOrder } from "./ordering.js?v=6";
+import { SplatViewer } from "./viewer.js?v=7";
+import { GpuContribution, warmUp } from "./gpu_contrib.js?v=6";
+import { sceneExtent, fibonacciViews, drawCameras, pick, overviewCamera, averageUp, UP_AXES } from "./views.js?v=7";
 
 const $ = (id) => document.getElementById(id);
 const LABELS = { progs: "PRoGS", progs_octree: "PRoGS + octree", antimatter: "antimatter15 (volume × opacity)", distance: "GaussianSplats3D (distance)", file: "file order" };
-const state = { ply: null, cameras: null, orders: {}, contrib: null, viewer: null, cam: null, seq: 0, pending: {}, playing: false, slotOf: {}, measuring: false,
-  poses: null, sampled: null, off: { poses: new Set(), sampled: new Set() }, ext: null, apex: [], hover: -1, stageAt: null, viewStatus: [] };
+const SOFTWARE = new URLSearchParams(location.search).get("webgpu") === "fallback";  // for tests
+const state = { ply: null, cameras: null, orders: {}, contrib: null, viewer: null, cam: null, playing: false, measuring: false,
+  loaded: 0.1, paused: false, poses: null, sampled: null, off: { poses: new Set(), sampled: new Set() }, ext: null, apex: [], hover: -1, stageAt: null, viewStatus: [] };
 
 function status(msg, isError = false) {
   const el = $("status");
@@ -28,6 +29,7 @@ async function readFiles(files) {
   try {
     if (plyFile) {
       status(`Reading ${plyFile.name} …`);
+      warmUp(SOFTWARE);
       await new Promise((r) => setTimeout(r, 20));
       state.ply = parsePly(await plyFile.arrayBuffer());
       state.orders = { file: identity(state.ply.count) };
@@ -126,11 +128,11 @@ function overlayOn() { return state.stageAt === "views"; }
 function splitOn() { return state.stageAt !== "views" && !!state.orders[$("order-b").value]; }
 
 function drawOverlay() {
-  const ov = $("overlay"), cv = $("canvas");
-  if (ov.width !== cv.width || ov.height !== cv.height) { ov.width = cv.width; ov.height = cv.height; }
-  const ctx = ov.getContext("2d");
-  if (!state.cam || !state.cameras || !overlayOn()) { ctx.clearRect(0, 0, ov.width, ov.height); state.apex = []; return; }
-  state.apex = drawCameras(ctx, state.cam, state.cameras, state.viewStatus, state.frustumSize, state.hover);
+  const cam = state.viewer?.shown;  // the overlay belongs to the picture below it
+  const ov = $("overlay"), ctx = ov.getContext("2d"), on = cam && state.cameras && overlayOn();
+  if (!on) { if (state.apex.length) ctx.clearRect(0, 0, ov.width, ov.height); state.apex = []; return; }
+  if (ov.width !== cam.W || ov.height !== cam.H) { ov.width = cam.W; ov.height = cam.H; }
+  state.apex = drawCameras(ctx, cam, state.cameras, state.viewStatus, state.frustumSize, state.hover);
 }
 
 const STATUS_TEXT = { used: "used (click to leave it out)", off: "left out (click to use it)", skipped: "skipped by the settings" };
@@ -145,7 +147,7 @@ function showHover(i) {
 
 function pickAt(e) {
   if (!overlayOn() || !state.apex.length) return -1;
-  const cv = $("canvas"), r = cv.getBoundingClientRect(), k = cv.width / r.width;
+  const r = $("canvas").getBoundingClientRect(), k = $("overlay").width / r.width;
   return pick(state.apex, (e.clientX - r.left) * k, (e.clientY - r.top) * k, 12 * k);
 }
 
@@ -167,14 +169,9 @@ function placeStage(where) {
     }
   }
   $("legend-views").hidden = where !== "views";
-  if (state.cam) {  // the slot may be wider or narrower: keep the pose, rescale the focal length
-    const w0 = $("canvas").width;
-    fitCanvas(state.camW || 1000, state.camH || 625);
-    const s = $("canvas").width / (w0 || 1);
-    state.cam.fx *= s; state.cam.fy *= s;
-  }
+  if (state.cam) fitCanvas();  // the slot may be wider or narrower
   showHover(-1);
-  requestSort();
+  show();
 }
 
 function setupBaselines() {
@@ -197,74 +194,74 @@ function trainViews() {
   });
 }
 
+// Scores on the graphics card, null if that does not work here. The viewer goes first: no new work while the camera moves.
+async function scoresOnGpu(views, K, progress) {
+  let gpu = null;
+  try {
+    gpu = await GpuContribution.create(state.ply, SOFTWARE);
+    if (!gpu) return null;
+    const name = [gpu.info.vendor, gpu.info.architecture].filter(Boolean).join(" "), where = `the GPU${name && ` (${name})`}`;
+    const pause = async () => { while (performance.now() - state.viewer?.moved < 300) await new Promise((r) => setTimeout(r, 100)); };
+    return { total: await gpu.run(views, K, (done) => progress(done, where), pause), where };
+  } catch (e) {
+    console.warn("PRoGS on the GPU failed:", e);
+    return null;
+  } finally {
+    gpu?.destroy();
+  }
+}
+
+// Scores on the processor, on at most half of its cores so that the computer stays usable.
+function scoresOnCpu(views, K, progress) {
+  const { count, pos, rot, scale, opa } = state.ply;
+  const cores = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) >> 1, views.length, Math.floor(2e9 / (130 * count))));
+  const total = new Float64Array(count), where = `${cores} processor core${cores > 1 ? "s" : ""}`;
+  let next = 0, done = 0, finished = 0;
+  return new Promise((resolve, reject) => {
+    for (let w = 0; w < cores; w++) {
+      const worker = new Worker(new URL("./contrib_worker.js?v=6", import.meta.url));
+      worker.onerror = (e) => reject(new Error("a worker failed: " + e.message));
+      worker.onmessage = ({ data }) => {
+        if (data.type === "result") {
+          for (let i = 0; i < count; i++) total[i] += data.contrib[i];
+          worker.terminate();
+          if (++finished === cores) resolve({ total, where });
+          return;
+        }
+        if (data.type === "done") progress(++done, where);
+        worker.postMessage(next < views.length ? { type: "view", view: views[next++] } : { type: "finish" });
+      };
+      worker.postMessage({ type: "init", pos, rot, scale, opa, K });
+    }
+  });
+}
+
 async function computeContribution() {
   const p = state.ply, views = trainViews(), K = parseInt($("topk").value);
   if (!(K >= 0 && K <= 32)) { status("K must be between 0 and 32", true); return; }
   if (!views.length) { status("Every view is left out: switch some back on in step 2.", true); return; }
   $("compute").disabled = true;
   $("progress").hidden = false;
-  // GPU blending (WebGPU) when available; the CPU workers then only project, sort and bin
-  let gpu = null;
-  if ($("use-gpu").checked) {
-    try { gpu = await GpuContribution.create(p.count, new URLSearchParams(location.search).get("webgpu") === "fallback"); }
-    catch (e) { gpu = null; }
-  }
-  state.gpuInfo = gpu ? gpu.info : null;
-  const perWorker = 110 * p.count;
-  const cores = Math.max(1, (navigator.hardwareConcurrency || 4) - 1);
-  const nWorkers = Math.max(1, Math.min(cores, 8, views.length, Math.floor(2.5e9 / perWorker)));
-  const where = gpu ? `the GPU (${[gpu.info.vendor, gpu.info.architecture].filter(Boolean).join(" ") || "WebGPU"}) and ${nWorkers} CPU worker${nWorkers > 1 ? "s" : ""}`
-                    : `${nWorkers} CPU worker${nWorkers > 1 ? "s" : ""} (no WebGPU)`;
-  status(`Rendering ${views.length} views at ${views[0].W}×${views[0].H} on ${where} …`);
-  const t0 = performance.now();
-  const total = new Float64Array(p.count);
-  let next = 0, done = 0, sinceSync = 0;
-  const progress = () => {
-    done++;
-    const el = (performance.now() - t0) / 1000, eta = (el / done) * (views.length - done);
+  $("progress").value = 0;
+  status("Starting …");
+  await new Promise((r) => setTimeout(r, 20));
+  let t0 = performance.now(), last = 0, hint = "", result = null;
+  const progress = (done, where) => {
+    const now = performance.now(), secs = (now - t0) / 1000;
+    if (now - last < 100 && done < views.length) return;
+    last = now;
     $("progress").value = done / views.length;
-    status(`Rendered ${done} / ${views.length} views on ${where} · ${el.toFixed(0)} s elapsed · about ${eta.toFixed(0)} s left`);
+    status(`Rendered ${done} of ${views.length} views at ${views[0].W}×${views[0].H} on ${where} · ${secs.toFixed(0)} s · about ${((secs / done) * (views.length - done)).toFixed(0)} s left${hint}`);
   };
-  await new Promise((resolve, reject) => {
-    let finished = 0;
-    for (let w = 0; w < nWorkers; w++) {
-      const worker = new Worker(new URL("./contrib_worker.js", import.meta.url));
-      worker.onerror = (e) => reject(new Error("worker failed: " + e.message));
-      const feed = () => {
-        if (next < views.length) worker.postMessage({ type: "view", id: next, view: views[next++], prep: !!gpu });
-        else worker.postMessage({ type: "finish" });
-      };
-      worker.onmessage = async (e) => {
-        const m = e.data;
-        if (m.type === "ready") feed();
-        else if (m.type === "prepped") {
-          (window.__prof = window.__prof || []).push({ prep_ms: m.ms, entries: m.bins.total, nVis: m.bins.nVis });
-          if (gpu.fits(m.bins)) {
-            gpu.blend(m.bins, K);
-            if (++sinceSync >= 4) { sinceSync = 0; await gpu.idle(); }  // keep the GPU queue short
-            progress(); feed();
-          } else worker.postMessage({ type: "view", id: m.id, view: views[m.id], prep: false });  // too big: CPU
-        } else if (m.type === "done") {
-          (window.__prof = window.__prof || []).push(m.prof);
-          progress(); feed();
-        } else if (m.type === "result") {
-          for (let i = 0; i < total.length; i++) total[i] += m.contrib[i];
-          worker.terminate();
-          if (++finished === nWorkers) resolve();
-        }
-      };
-      worker.postMessage({ type: "init", pos: p.pos, cov: p.cov, opa: p.opa, K });
-    }
-  }).catch((e) => status(e.message, true));
-  if (gpu) {
-    if (done === views.length) {
-      const g = await gpu.result();
-      for (let i = 0; i < total.length; i++) total[i] += g[i];
-    }
-    gpu.destroy();
+  const useGpu = $("use-gpu").checked;
+  if (useGpu) result = await scoresOnGpu(views, K, progress);
+  if (!result) {
+    if (useGpu) hint = navigator.gpu ? ". The GPU could not do this, so the processor does it, which is much slower." : ". This browser has no WebGPU, so the processor does the work. A recent Chrome or Edge is much faster.";
+    t0 = performance.now();
+    try { result = await scoresOnCpu(views, K, progress); }
+    catch (e) { status(e.message, true); $("compute").disabled = false; return; }
   }
-  if (done < views.length) { $("compute").disabled = false; return; }
-  state.contrib = total;
+  const total = state.contrib = result.total;
   status("Sorting …");
   await new Promise((r) => setTimeout(r, 20));
   state.orders.progs = progsOrder(total);
@@ -272,10 +269,9 @@ async function computeContribution() {
   let zero = 0;
   for (let i = 0; i < total.length; i++) if (total[i] === 0) zero++;
   const secs = ((performance.now() - t0) / 1000).toFixed(1);
-  status(`Done in ${secs} s${state.gpuInfo ? " (GPU)" : " (CPU)"}. ${fmtCount(zero)} Gaussians (${((100 * zero) / p.count).toFixed(1)}%) never reach the top ${K} of any pixel and come last.`);
+  status(`Done in ${secs} s: ${views.length} views at ${views[0].W}×${views[0].H} on ${result.where}. ${fmtCount(zero)} Gaussians (${((100 * zero) / p.count).toFixed(1)}%) never reach the top ${K} of any pixel and come last.`);
   $("compute").disabled = false;
   $("progress").hidden = true;
-  for (const key of ["progs", "progs_octree"]) state.sorter.postMessage({ type: "order", key, order: state.orders[key] });
   fillOrderSelects();
   $("order-a").value = "progs";
   $("order-b").value = "antimatter";
@@ -291,17 +287,16 @@ async function computeContribution() {
 // ---------------------------------------------------------------- preview
 function initViewer() {
   if (!state.viewer) {
-    try { state.viewer = new SplatViewer($("canvas")); }
+    try { state.viewer = new SplatViewer($("canvas"), drawOverlay); }
     catch (e) { status("Preview unavailable: " + e.message, true); return; }
-    state.sorter = new Worker(new URL("./sort_worker.js", import.meta.url));
-    state.sorter.onmessage = onSorted;
     attachControls();
+    if (new URLSearchParams(location.search).has("stats")) showStats(state.viewer);
   }
   state.viewer.setSplats(state.ply);
-  state.sorter.postMessage({ type: "pos", pos: state.ply.pos });
-  for (const key of Object.keys(state.orders)) state.sorter.postMessage({ type: "order", key, order: state.orders[key] });
   fillOrderSelects();
-  $("preview").hidden = true;  // shown once there is a PRoGS order to compare
+  $("order-a").value = "file";  // until there is a PRoGS order
+  $("order-b").value = "antimatter";
+  $("preview").hidden = false;
   $("views-step").hidden = false;
   $("compute-step").hidden = false;
   $("scene-radius").textContent = state.ext.radius.toPrecision(3);
@@ -309,6 +304,21 @@ function initViewer() {
   refreshViews();
   placeStage("views");
   showOverview();
+}
+
+// index.html?stats shows how fast the viewer runs and on which graphics card
+function showStats(viewer) {
+  const { gl } = viewer, info = gl.getExtension("WEBGL_debug_renderer_info"), tag = document.createElement("p");
+  const card = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  tag.style.cssText = "margin: 0; padding: 6px 240px 6px 10px; color: #fff; font-size: 0.8rem";  // the buttons are on the right
+  $("stage").append(tag);
+  let last = 0;
+  setInterval(() => {
+    const { pictures, list, drawn, small, canvas } = viewer, size = drawn < 1 && small ? small : { W: canvas.width, H: canvas.height };
+    tag.textContent = `${pictures > last ? pictures - last + " pictures/s" : "standing still"} · ${fmtCount(list ? list.n : 0)} splats · ` +
+      `${size.W}×${size.H} pixels · sorting ${Math.round(list ? list.time : 0)} ms · ${card}`;
+    last = pictures;
+  }, 1000);
 }
 
 function fillOrderSelects() {
@@ -327,20 +337,22 @@ function fillOrderSelects() {
   $("download").disabled = !state.ply;
 }
 
-function fitCanvas(W, H) {
-  state.camW = W; state.camH = H;
-  const canvas = $("canvas"), maxW = (state.stageEl || $("stage")).clientWidth || canvas.parentElement.clientWidth;
+// Fits the viewer into its slot. The pose stays, the focal length follows the size.
+function fitCanvas() {
+  const { given, cam } = state, maxW = (state.stageEl || $("stage")).clientWidth || $("canvas-wrap").parentElement.clientWidth;
+  if (!maxW) return;  // not on the page at the moment
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const cssW = Math.min(maxW, 1000), cssH = Math.round((cssW * H) / W);
-  canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
-  canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
-  $("canvas-wrap").style.width = cssW + "px"; $("canvas-wrap").style.height = cssH + "px";
-  $("overlay").style.width = cssW + "px"; $("overlay").style.height = cssH + "px";
+  const cssW = Math.min(maxW, 1000), cssH = Math.round((cssW * given.H) / given.W);
+  for (const id of ["canvas", "overlay", "canvas-wrap"]) Object.assign($(id).style, { width: cssW + "px", height: cssH + "px" });
+  const W = Math.round(cssW * dpr), H = Math.round(cssH * dpr);
+  Object.assign(cam, { fx: (given.fx * W) / given.W, fy: (given.fy * H) / given.H, W, H });
 }
 
+// The direction that is up in the scene: the chosen axis for sampled views, otherwise the cameras' average.
+const sceneUp = () => (source() === "sampled" ? UP_AXES[$("sample-up").value] : averageUp(state.cameras));
+
 function showOverview() {
-  const src = source();
-  setCamera(overviewCamera(state.ext, state.cameras, src === "sampled" ? UP_AXES[$("sample-up").value] : null));
+  setCamera(overviewCamera(state.ext, state.cameras, sceneUp()));
   const C = cameraCenter(state.cam), c = state.ext.centre;  // orbit around the scene centre
   state.target = [...c];
   state.orbitDist = Math.hypot(C[0] - c[0], C[1] - c[1], C[2] - c[2]);
@@ -352,12 +364,12 @@ function setCameraFromList(k) {
 }
 
 function setCamera(c) {
-  fitCanvas(c.W, c.H);
-  const s = $("canvas").width / c.W;
-  state.cam = { R: [...c.R], t: [...c.t], fx: c.fx * s, fy: c.fy * ($("canvas").height / c.H) };
+  state.given = c;
+  state.cam = { R: [...c.R], t: [...c.t], fx: c.fx, fy: c.fy, W: c.W, H: c.H };
+  fitCanvas();
   state.target = orbitTarget(state.cam);
-  state.up = [-state.cam.R[3], -state.cam.R[4], -state.cam.R[5]];
-  requestSort();
+  state.up = sceneUp();
+  show();
 }
 
 // Without poses: look at the centroid from outside the bounding box.
@@ -397,16 +409,26 @@ function setPose(R, C) {
   state.cam.t = [0, 1, 2].map((k) => -(R[3 * k] * C[0] + R[3 * k + 1] * C[1] + R[3 * k + 2] * C[2]));
 }
 
+// Turns the camera around an axis through a point.
+function turn(axis, angle, point) {
+  const { R } = state.cam, M = rotation(axis, angle), from = cameraCenter(state.cam).map((v, k) => v - point[k]);
+  setPose([0, 3, 6].flatMap((i) => mul3(M, R.slice(i, i + 3))), mul3(M, from).map((v, k) => v + point[k]));
+}
+
+// Around the target: sideways around the up direction, so that the ground stays level; up and down as far as the poles.
 function orbit(dx, dy) {
-  const cam = state.cam, C = cameraCenter(cam), T = state.target;
-  const Q = rotation(state.up, -dx * 0.005);
-  const P = rotation([cam.R[0], cam.R[1], cam.R[2]], dy * 0.005);
-  const M = [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => P[3 * i] * Q[j] + P[3 * i + 1] * Q[3 + j] + P[3 * i + 2] * Q[6 + j]));
-  const rel = mul3(M, [C[0] - T[0], C[1] - T[1], C[2] - T[2]]);
-  // R' = R M^T: rotate every camera axis by M
-  const R = cam.R, Rn = [];
-  for (let r = 0; r < 3; r++) { const v = mul3(M, [R[3 * r], R[3 * r + 1], R[3 * r + 2]]); Rn.push(...v); }
-  setPose(Rn, [T[0] + rel[0], T[1] + rel[1], T[2] + rel[2]]);
+  const { target, up } = state, from = cameraCenter(state.cam).map((v, k) => v - target[k]);
+  const height = Math.asin(Math.max(-1, Math.min(1, (from[0] * up[0] + from[1] * up[1] + from[2] * up[2]) / (Math.hypot(...from) || 1))));
+  const limit = Math.max(1.5, Math.abs(height)), next = Math.max(-limit, Math.min(limit, height + dy * 0.005));
+  turn(up, -dx * 0.005, target);
+  turn(state.cam.R.slice(0, 3), height - next, target);
+}
+
+// Rotates the picture, to the left for positive angles. The up direction rotates with it: this straightens a tilted scene.
+function roll(angle) {
+  const forward = state.cam.R.slice(6);
+  turn(forward, angle, cameraCenter(state.cam));
+  state.up = mul3(rotation(forward, angle), state.up);
 }
 
 function pan(dx, dy) {
@@ -444,18 +466,38 @@ function attachControls() {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY;
     if (drag.pan) pan(dx * 2, dy * 2); else orbit(dx, dy);
-    redraw(); requestSort();
+    show();
   });
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); dolly(Math.exp(e.deltaY * 0.001)); redraw(); requestSort(); }, { passive: false });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); dolly(Math.exp(e.deltaY * 0.001)); show(); }, { passive: false });
+  // Q and E rotate the picture to the left and to the right, as long as they are held down and the viewer is on the screen.
+  const held = new Set();
+  let last = 0;
+  const step = (now) => {
+    if (held.size === 1) { roll((held.has("q") ? 0.8 : -0.8) * Math.min(0.1, Math.max(0, now - last) / 1000)); show(); }
+    last = now;
+    if (held.size) requestAnimationFrame(step);
+  };
+  window.addEventListener("keydown", (e) => {
+    const key = String(e.key).toLowerCase(), box = canvas.getBoundingClientRect();
+    if ((key !== "q" && key !== "e") || e.ctrlKey || e.altKey || e.metaKey || document.activeElement?.type === "number") return;
+    if (!state.cam || !box.height || box.bottom < 0 || box.top > window.innerHeight) return;
+    e.preventDefault();
+    if (!held.size) { last = performance.now(); requestAnimationFrame(step); }
+    held.add(key);
+  });
+  window.addEventListener("keyup", (e) => held.delete(String(e.key).toLowerCase()));
+  window.addEventListener("blur", () => held.clear());
   // the preview controls bring the viewer to step 4
-  const toPreview = () => { if (state.stageAt !== "preview") placeStage("preview"); else requestSort(); };
+  const toPreview = () => { if (state.stageAt !== "preview") placeStage("preview"); else show(); };
   for (const id of ["order-a", "order-b"]) $(id).addEventListener("change", toPreview);
-  $("amount").addEventListener("input", () => { updateAmountLabel(); toPreview(); });
+  $("amount").addEventListener("input", () => { state.loaded = $("amount").value / 1000; updateAmountLabel(); toPreview(); });
+  $("connection").addEventListener("change", () => { $("own-speed-wrap").hidden = $("connection").value !== "own"; updateAmountLabel(); });
+  for (const id of ["own-speed", "download-format"]) $(id).addEventListener("change", updateAmountLabel);
   $("background").addEventListener("click", () => {
     const white = state.viewer.background[0] === 0;
     state.viewer.background = white ? [1, 1, 1] : [0, 0, 0];
     $("background").textContent = white ? "Black background" : "White background";
-    redraw();
+    show();
   });
   $("play").addEventListener("click", play);
   $("view-source").addEventListener("change", () => { refreshViews(); showOverview(); });
@@ -467,110 +509,80 @@ function attachControls() {
   $("views-all").addEventListener("click", () => { state.off[source()].clear(); refreshViews(); });
 
   window.addEventListener("resize", () => {
-    if (!state.cam) return;
-    const w0 = $("canvas").width;
-    fitCanvas(state.camW, state.camH);
-    const s = $("canvas").width / (w0 || 1);
-    state.cam.fx *= s; state.cam.fy *= s;
-    redraw(); requestSort();
+    if (state.cam) { fitCanvas(); show(); }
   });
   updateAmountLabel();
 }
 
-// slider 0..1000 -> 0% .. 100% (linear), at least 0.1% so something is drawn
-const percent = () => Math.max(0.1, $("amount").value / 10);
-const shownCount = () => Math.max(1, Math.ceil((state.ply.count * percent()) / 100));
+// state.loaded is the share of the file that has arrived, 0..1
+const shownCount = () => Math.max(1, Math.ceil(state.ply.count * state.loaded));
+const splatBytes = () => ($("download-format").value === "ply" ? state.ply.stride : 32);
+const megabits = () => Math.max(0.1, parseFloat($("connection").value === "own" ? $("own-speed").value : $("connection").value) || 0.1);
+const seconds = (n) => (8 * n * splatBytes()) / (1e6 * megabits());
+const fmtTime = (s) => (s < 10 ? s.toFixed(1) + " s" : s < 100 ? s.toFixed(0) + " s" : (s / 60).toFixed(1) + " min");
 
 function updateAmountLabel() {
   if (!state.ply) return;
-  const pc = percent(), n = shownCount(), bytes = n * state.ply.stride;
-  $("amount-label").textContent = `${pc < 1 ? pc.toFixed(2) : pc < 10 ? pc.toFixed(1) : pc.toFixed(0)}% · ${fmtCount(n)} splats · ${fmtMB(bytes)}`;
+  const pc = 100 * state.loaded, n = shownCount();
+  $("amount-label").textContent = `${pc < 1 ? pc.toFixed(2) : pc < 10 ? pc.toFixed(1) : pc.toFixed(0)}% · ${fmtCount(n)} splats · ` +
+    `${fmtMB(n * splatBytes())} · ${fmtTime(seconds(n))} of ${fmtTime(seconds(state.ply.count))}`;
 }
 
-function requestSort() {
+// Shows the scene from the current camera, with the chosen orders and the share that has arrived.
+function show() {
   if (!state.viewer || !state.cam || state.measuring) return;
-  const R = state.cam.R, row = [R[6], R[7], R[8], state.cam.t[2]];
-  const views = state.stageAt === "views", count = views ? state.ply.count : shownCount();
-  const split = splitOn(), slots = split ? ["A", "B"] : ["A"];
+  const views = state.stageAt === "views", split = splitOn(), { orders, cam, ply } = state;
+  const a = views ? "file" : $("order-a").value, b = $("order-b").value;
+  $("label-a").textContent = views ? "all splats" : LABELS[a];
+  $("label-b").textContent = split ? LABELS[b] : "";
   $("label-b").hidden = !split;
-  $("label-a").textContent = views ? "all splats" : LABELS[$("order-a").value] || "";
-  $("label-b").textContent = LABELS[$("order-b").value] || "";
-  for (const slot of slots) {
-    const key = views ? "file" : $(slot === "A" ? "order-a" : "order-b").value;
-    if (!state.orders[key]) continue;
-    if (state.pending[slot]) { state.pending[slot].again = { key, count, row }; continue; }
-    const seq = ++state.seq;
-    state.pending[slot] = { seq };
-    state.sorter.postMessage({ type: "sort", key, count, row, seq, slot });
-    state.slotOf[seq] = slot;
-  }
+  state.viewer.show({ ...cam, dist: state.orbitDist }, split ? [orders[a], orders[b]] : [orders[a]], views ? ply.count : shownCount());
 }
 
-function onSorted(e) {
-  const m = e.data, slot = state.slotOf[m.seq];
-  delete state.slotOf[m.seq];
-  if (slot === "__measure") { state.measureResolve(m.indices); return; }
-  if (state.measuring) { state.pending[slot] = null; return; }
-  state.viewer.setIndices(slot, m.indices);
-  const again = state.pending[slot] && state.pending[slot].again;
-  state.pending[slot] = null;
-  redraw();
-  if (again) requestSort();
-}
-
-function redraw() {
-  if (state.viewer && state.cam) state.viewer.draw(state.cam, splitOn());
-  drawOverlay();
-}
-
+// Loads the scene at the speed of the chosen connection. Pause keeps the place; the slider moves it, also while playing.
 function play() {
-  if (state.playing) { state.playing = false; $("play").textContent = "Play"; return; }
-  state.playing = true; $("play").textContent = "Stop";
+  if (state.playing) { state.playing = false; state.paused = true; $("play").textContent = "Play"; return; }
+  if (!state.paused || state.loaded >= 1) state.loaded = 0;
+  state.playing = true; state.paused = false; $("play").textContent = "Pause";
   if (state.stageAt !== "preview") placeStage("preview");
-  const t0 = performance.now(), dur = 8000;
+  let last = performance.now();
   const step = () => {
     if (!state.playing) return;
-    const f = Math.min(1, (performance.now() - t0) / dur);
-    $("amount").value = Math.round(f * 1000);
-    updateAmountLabel(); requestSort();
-    if (f < 1) requestAnimationFrame(step); else { state.playing = false; $("play").textContent = "Play"; }
+    const now = performance.now();
+    state.loaded = Math.min(1, state.loaded + (now - last) / 1000 / seconds(state.ply.count));
+    last = now;
+    $("amount").value = Math.round(1000 * state.loaded);
+    updateAmountLabel(); show();
+    if (state.loaded < 1) requestAnimationFrame(step); else { state.playing = false; $("play").textContent = "Play"; }
   };
   requestAnimationFrame(step);
 }
 
 // ---------------------------------------------------------------- quality on this view
-function sortOnce(key, count) {
-  return new Promise((resolve) => {
-    const R = state.cam.R, seq = ++state.seq;
-    state.slotOf[seq] = "__measure";
-    state.measureResolve = resolve;
-    state.sorter.postMessage({ type: "sort", key, count, row: [R[6], R[7], R[8], state.cam.t[2]], seq });
-  });
-}
-
-function readPixels() {
-  const gl = state.viewer.gl, W = gl.canvas.width, H = gl.canvas.height, px = new Uint8Array(W * H * 4);
-  gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
-  return px;
-}
-
 async function measure() {
   $("measure").disabled = true;
   state.measuring = true;
+  status("Measuring PSNR against the full model on this view …");
+  try {
+    drawChart(...await measurePsnr());
+    status("Measured on the current view (PSNR in dB against all splats; higher is better).");
+  } finally {
+    $("measure").disabled = false;
+    state.measuring = false;
+    show();
+  }
+}
+
+async function measurePsnr() {
   const keys = ["progs", "progs_octree", "antimatter", "distance"].filter((k) => state.orders[k]);
   const pcts = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90];
-  const n = state.ply.count, viewer = state.viewer, split = false;
-  status("Measuring PSNR against the full model on this view …");
-  viewer.setIndices("A", await sortOnce("file", n));
-  viewer.draw(state.cam, split);
-  const ref = readPixels();
+  const n = state.ply.count, cam = { ...state.cam }, picture = (key, count) => state.viewer.picture(cam, state.orders[key], count);
+  const ref = await picture("file", n);
   const series = {};
   for (const key of keys) {
     series[key] = [];
     for (const p of pcts) {
-      viewer.setIndices("A", await sortOnce(key, Math.max(1, Math.ceil((n * p) / 100))));
-      viewer.draw(state.cam, split);
-      const img = readPixels();
+      const img = await picture(key, Math.max(1, Math.ceil((n * p) / 100)));
       let se = 0;
       for (let i = 0; i < img.length; i += 4)
         for (let c = 0; c < 3; c++) { const d = (img[i + c] - ref[i + c]) / 255; se += d * d; }
@@ -578,11 +590,7 @@ async function measure() {
       series[key].push(mse === 0 ? 100 : Math.min(100, -10 * Math.log10(mse)));
     }
   }
-  drawChart(pcts, series);
-  status("Measured on the current view (PSNR in dB against all splats; higher is better).");
-  $("measure").disabled = false;
-  state.measuring = false;
-  requestSort();
+  return [pcts, series];
 }
 
 function drawChart(pcts, series) {
@@ -642,4 +650,4 @@ $("download-contrib").addEventListener("click", () => {
 });
 
 // test hook for automated checks (tests/run_tool_test.py)
-window.__progs = { state, readFiles, computeContribution, measure, setCameraFromList, setCamera, showOverview, redraw, requestSort, refreshViews, toggleView, placeStage };
+window.__progs = { state, trainViews, readFiles, computeContribution, measure, setCameraFromList, setCamera, showOverview, show, refreshViews, toggleView, placeStage };

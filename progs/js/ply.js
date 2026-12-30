@@ -57,31 +57,18 @@ export function parsePly(buffer) {
   const dc = hasColor ? [get("f_dc_0"), get("f_dc_1"), get("f_dc_2")] : null;
 
   // activations as in 3DGS: scale = exp, opacity = sigmoid, rotation = normalised quaternion (w, x, y, z)
-  const cov = new Float32Array(6 * count), opa = new Float32Array(count), logVol = new Float32Array(count);
+  const opa = new Float32Array(count), logVol = new Float32Array(count);
   const color = new Float32Array(3 * count), rot = new Float32Array(4 * count), scale = new Float32Array(3 * count);
   for (let i = 0; i < count; i++) {
     opa[i] = 1 / (1 + Math.exp(-opRaw[i]));
     logVol[i] = s0[i] + s1[i] + s2[i];
-    const sx = Math.exp(s0[i]), sy = Math.exp(s1[i]), sz = Math.exp(s2[i]);
-    scale[3 * i] = sx; scale[3 * i + 1] = sy; scale[3 * i + 2] = sz;
-    let r = q0[i], qx = q1[i], qy = q2[i], qz = q3[i];
-    const n = Math.hypot(r, qx, qy, qz) || 1; r /= n; qx /= n; qy /= n; qz /= n;
-    rot[4 * i] = r; rot[4 * i + 1] = qx; rot[4 * i + 2] = qy; rot[4 * i + 3] = qz;
-    // R from the quaternion (3DGS build_rotation), M = R S, Sigma = M M^T
-    const m00 = (1 - 2 * (qy * qy + qz * qz)) * sx, m01 = 2 * (qx * qy - r * qz) * sy, m02 = 2 * (qx * qz + r * qy) * sz;
-    const m10 = 2 * (qx * qy + r * qz) * sx, m11 = (1 - 2 * (qx * qx + qz * qz)) * sy, m12 = 2 * (qy * qz - r * qx) * sz;
-    const m20 = 2 * (qx * qz - r * qy) * sx, m21 = 2 * (qy * qz + r * qx) * sy, m22 = (1 - 2 * (qx * qx + qy * qy)) * sz;
-    const c = 6 * i;
-    cov[c] = m00 * m00 + m01 * m01 + m02 * m02;
-    cov[c + 1] = m00 * m10 + m01 * m11 + m02 * m12;
-    cov[c + 2] = m00 * m20 + m01 * m21 + m02 * m22;
-    cov[c + 3] = m10 * m10 + m11 * m11 + m12 * m12;
-    cov[c + 4] = m10 * m20 + m11 * m21 + m12 * m22;
-    cov[c + 5] = m20 * m20 + m21 * m21 + m22 * m22;
+    scale[3 * i] = Math.exp(s0[i]); scale[3 * i + 1] = Math.exp(s1[i]); scale[3 * i + 2] = Math.exp(s2[i]);
+    const n = Math.sqrt(q0[i] * q0[i] + q1[i] * q1[i] + q2[i] * q2[i] + q3[i] * q3[i]) || 1;
+    rot[4 * i] = q0[i] / n; rot[4 * i + 1] = q1[i] / n; rot[4 * i + 2] = q2[i] / n; rot[4 * i + 3] = q3[i] / n;
     for (let ch = 0; ch < 3; ch++)
       color[3 * i + ch] = hasColor ? Math.min(1, Math.max(0, 0.5 + 0.28209479177387814 * dc[ch][i])) : 0.7;
   }
-  return { count, stride, headerBytes: end, header, buffer, pos, cov, opa, opRaw, logVol, color, rot, scale };
+  return { count, stride, headerBytes: end, header, buffer, pos, opa, opRaw, logVol, color, rot, scale };
 }
 
 // The model's rows in `order` (first `n` of them) as a .ply Blob with the original header.

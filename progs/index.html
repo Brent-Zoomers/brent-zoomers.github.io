@@ -13,57 +13,46 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dark.css">
-  <script src="../theme.js"></script>
+  <link rel="icon" href="../images/favicon/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../project.css?v=1">
+  <link rel="stylesheet" href="css/tool.css?v=1">
+  <script src="../theme.js?v=2"></script>
+  <script src="../project.js?v=1" defer></script>
 </head>
 <body>
-<!-- back to homepage -->
-<style>
-  .home-pill{position:fixed;top:14px;left:14px;z-index:1000;display:inline-flex;align-items:center;gap:6px;padding:8px 14px 8px 11px;
-    border-radius:999px;background:#fff;color:#1a1a1a!important;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    text-decoration:none!important;box-shadow:0 1px 3px rgba(0,0,0,.18),0 4px 14px rgba(0,0,0,.10);transition:transform .12s,box-shadow .12s}
-  .home-pill:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.2),0 8px 20px rgba(0,0,0,.12)}
-  .home-pill svg{width:16px;height:16px}
-  html.dark .home-pill{background:#23262b;color:#eee!important}
-  @media print{.home-pill{display:none}}
-</style>
-<a class="home-pill" href="../index.html" aria-label="Back to the homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Homepage</a>
+  <a class="home-pill" href="../index.html" aria-label="Back to the homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Homepage</a>
   <main class="page">
 
     <header class="hero">
       <h1 class="title">PRoGS</h1>
       <p class="subtitle">Progressive Rendering of Gaussian Splats</p>
       <p class="authors">
-        <span class="author"><a href="https://brent-zoomers.github.io/">Brent Zoomers</a></span>
-        <span class="author">Maarten Wijnants</span>
-        <span class="author">Ivan Molenaers</span>
-        <span class="author"><a href="https://www.uhasselt.be/en/who-is-who/joni-vanherck">Joni Vanherck</a></span>
-        <span class="author"><a href="https://www.uhasselt.be/en/who-is-who/detail/jeroen-put">Jeroen Put</a></span>
-        <span class="author"><a href="https://www.ljorissen.be/projects/">Lode Jorissen</a></span>
-        <span class="author"><a href="https://www.nickmichiels.net/">Nick Michiels</a></span>
+        <span><a href="https://brent-zoomers.github.io/">Brent Zoomers</a></span>
+        <span>Maarten Wijnants</span>
+        <span>Ivan Molenaers</span>
+        <span><a href="https://www.uhasselt.be/en/who-is-who/joni-vanherck">Joni Vanherck</a></span>
+        <span><a href="https://www.uhasselt.be/en/who-is-who/detail/jeroen-put">Jeroen Put</a></span>
+        <span><a href="https://www.ljorissen.be/projects/">Lode Jorissen</a></span>
+        <span><a href="https://www.nickmichiels.net/">Nick Michiels</a></span>
       </p>
       <p class="affiliations">
-        <span>Hasselt University, Flanders Make, Expertise Centre for Digital Media</span>
-        <span><i>WACV 2025</i></span>
+        <span>Digital Future Lab, Flanders Make, Hasselt University</span>
       </p>
-      <!-- TODO: add the code URL once the repository is public, then remove is-disabled, aria-disabled and tabindex. -->
+      <p class="venue"><span>WACV, 2025</span></p>
       <nav class="links" aria-label="Paper links">
         <a class="link-button" href="https://openaccess.thecvf.com/content/WACV2025/html/Zoomers_PRoGS_Progressive_Rendering_of_Gaussian_Splats_WACV_2025_paper.html">Paper</a>
         <a class="link-button" href="https://arxiv.org/abs/2409.01761">arXiv</a>
-        <a class="link-button is-disabled" href="#" aria-disabled="true" tabindex="-1">Code (soon)</a>
+        <a class="link-button" href="https://github.com/UHasselt-DigitalFutureLab/progs">Code</a>
         <a class="link-button accent" href="#tool">Demo</a>
         <a class="link-button" href="#bibtex">BibTeX</a>
       </nav>
     </header>
 
     <figure class="teaser">
-      <div class="teaser-frame">
-        <video autoplay muted loop playsinline preload="auto" poster="img/loading_poster.jpg"
-               aria-label="The Truck scene streaming in. Left, the splat order of the antimatter15 web viewer; right, PRoGS. A green bar shows the share of splats loaded.">
-          <source src="img/loading.mp4" type="video/mp4">
-        </video>
-      </div>
+      <video autoplay muted loop playsinline preload="auto" poster="img/loading_poster.jpg"
+             aria-label="The Truck scene streaming in. Left, the splat order of the antimatter15 web viewer; right, PRoGS. A green bar shows the share of splats loaded.">
+        <source src="img/loading.mp4" type="video/mp4">
+      </video>
       <figcaption>
         Truck streaming in, from 0.1% to all of its splats (the share loaded grows by the same factor every frame). Left: the order of the antimatter15 web viewer (largest, most
         opaque splats first). Right: PRoGS. The bar shows how much of the file has arrived; PSNR is measured against
@@ -73,6 +62,26 @@
 
     <p class="tldr"><span class="tldr-tag">TL;DR</span> Send the splats that contribute most to the training views first,
       and a 3DGS scene looks right long before it has finished loading.</p>
+
+    <details class="more abstract">
+      <summary>Abstract</summary>
+      <p class="text">
+        Over the past year, 3D Gaussian Splatting (3DGS) has received significant attention for its ability to represent 3D
+        scenes in a perceptually accurate manner. However, it can require a substantial amount of storage since each
+        splat's individual data must be stored. While compression techniques offer a potential solution by reducing the
+        memory footprint, they still necessitate retrieving the entire scene before any part of it can be rendered. In this
+        work, we introduce a novel approach for progressively rendering such scenes, aiming to display visible content that
+        closely approximates the final scene as early as possible without loading the entire scene into memory. This
+        approach benefits both on-device rendering applications limited by memory constraints and streaming applications
+        where minimal bandwidth usage is preferred. To achieve this, we approximate the contribution of each Gaussian to
+        the final scene and construct an order of prioritization on their inclusion in the rendering process. Additionally,
+        we demonstrate that our approach can be combined with existing compression methods to progressively render (and
+        stream) 3DGS scenes, optimizing bandwidth usage by focusing on the most important splats within a scene. Overall,
+        our work establishes a foundation for making remotely hosted 3DGS content more quickly accessible to end-users in
+        over-the-top consumption scenarios, with our results showing significant improvements in quality across all metrics
+        compared to existing methods.
+      </p>
+    </details>
 
     <section class="section" id="overview">
       <h2>How it works</h2>
@@ -122,13 +131,15 @@
 
     <section class="section" id="results">
       <h2>Quality while loading</h2>
-      <figure class="results-chart">
-        <img src="img/paper_metrics.svg" alt="SSIM, PSNR and LPIPS against the percentage of loaded splats on bonsai, bicycle, truck and garden, for PRoGS, PRoGS with octree, antimatter15 and three.js orders" width="1152" height="864" loading="lazy">
+      <figure>
+        <img src="img/quality.svg" alt="PSNR, SSIM and LPIPS against the percentage of loaded splats on truck, bicycle, bonsai and garden, for the orders of PRoGS, PRoGS with octree, the antimatter15 viewer and the three.js viewer" width="1152" height="820" loading="lazy">
         <figcaption>
-          From the paper: quality against the share of splats loaded on four scenes from Mip-NeRF 360 and Tanks&amp;Temples,
-          measured against the full reconstruction on the test views. contr = PRoGS, contr_octree = PRoGS with the octree
-          refinement, antimatter = the antimatter15 viewer, treejs = the three.js viewer (loads from the centre). PSNR is
-          capped at 100 once the whole scene is loaded.
+          Quality against the share of splats loaded, on four scenes from Mip-NeRF 360 and Tanks&amp;Temples. All methods
+          are evaluated on the test views, against the full reconstruction, here as well as in the paper. This updated
+          version of Figure 3 uses only the training views to create the PRoGS order. The other two orders do not use any
+          views: the three.js viewer loads from the centre, the antimatter15 viewer loads large and opaque splats first.
+          The antimatter15 order is also corrected: the paper reproduced it with a mistake that made it look better than
+          the real viewer.
         </figcaption>
       </figure>
     </section>
@@ -155,7 +166,8 @@
           <h3>2. Check the views</h3>
           <p class="hint">
             PRoGS ranks splats by how much they show in these views. Click a camera to leave it out, for example one under
-            the ground, and click it again to bring it back. Double-click a camera to look through it.
+            the ground, and click it again to bring it back. Double-click a camera to look through it. Drag to turn the scene,
+            right-drag to move it, scroll to zoom, and hold Q or E to rotate it left or right.
           </p>
           <div class="toolbar">
             <label id="view-source-wrap">Views <select id="view-source">
@@ -232,19 +244,36 @@
             <span>vs</span>
             <label><select id="order-b" aria-label="Order on the right"></select></label>
           </div>
+          <div class="toolbar">
+            <label>Connection <select id="connection">
+              <option value="3">3 Mbit/s (slow mobile)</option>
+              <option value="10">10 Mbit/s</option>
+              <option value="30" selected>30 Mbit/s (4G)</option>
+              <option value="100">100 Mbit/s (home)</option>
+              <option value="300">300 Mbit/s (5G)</option>
+              <option value="1000">1 Gbit/s (fibre)</option>
+              <option value="own">other speed</option>
+            </select></label>
+            <label id="own-speed-wrap" hidden><input type="number" id="own-speed" value="50" min="0.1" step="any" aria-label="Connection speed in Mbit/s"> Mbit/s</label>
+            <label>File <select id="download-format">
+              <option value="ply">.ply (3DGS)</option>
+              <option value="splat">.splat (antimatter15)</option>
+            </select></label>
+          </div>
           <div class="amount">
             <label for="amount">Loaded</label>
             <input type="range" id="amount" min="0" max="1000" value="100">
             <output id="amount-label" for="amount"></output>
             <button class="button secondary small" id="play" type="button">Play</button>
           </div>
+          <p class="hint">
+            Play shows the download at the speed of the chosen connection; drag the slider to skip. A file that is already
+            sorted, for example with the <a href="https://github.com/UHasselt-DigitalFutureLab/progs">code release</a>, needs no step 3:
+            choose "file order".
+          </p>
           <div class="stage-slot" id="slot-preview"></div>
           <div class="toolbar download-row">
             <label>Download <select id="download-order"></select></label>
-            <label><select id="download-format" aria-label="File format">
-              <option value="ply">as .ply (3DGS)</option>
-              <option value="splat">as .splat (antimatter15)</option>
-            </select></label>
             <label><input type="checkbox" id="download-partial"> only the loaded part</label>
             <button class="button" id="download" type="button" disabled>Download</button>
           </div>
@@ -286,12 +315,14 @@
     <section class="section" id="bibtex">
       <h2>BibTeX</h2>
       <div class="bibtex">
-        <button class="copy-button" id="copy-bibtex" type="button">Copy</button>
-        <pre id="bibtex-entry">@InProceedings{Zoomers_2025_WACV,
+        <button class="copy-button" type="button">Copy</button>
+        <pre>@InProceedings{Zoomers_2025_WACV,
     author    = {Zoomers, Brent and Wijnants, Maarten and Molenaers, Ivan and Vanherck, Joni and Put, Jeroen and Jorissen, Lode and Michiels, Nick},
-    title     = {{PRoGS}: Progressive Rendering of Gaussian Splats},
+    title     = {PRoGS: Progressive Rendering of Gaussian Splats},
     booktitle = {Proceedings of the Winter Conference on Applications of Computer Vision (WACV)},
-    year      = {2025}
+    month     = {February},
+    year      = {2025},
+    pages     = {3118-3127}
 }</pre>
       </div>
     </section>
@@ -308,19 +339,6 @@
 
   </main>
 
-  <footer class="footer"></footer>
-
-  <script type="module" src="js/app.js"></script>
-  <script>
-  (function () {
-    var button = document.getElementById('copy-bibtex'), entry = document.getElementById('bibtex-entry');
-    button.addEventListener('click', function () {
-      navigator.clipboard.writeText(entry.textContent).then(function () {
-        button.textContent = 'Copied';
-        setTimeout(function () { button.textContent = 'Copy'; }, 1500);
-      });
-    });
-  })();
-  </script>
+  <script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>

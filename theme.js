@@ -1,4 +1,4 @@
-// Light / dark theme for the project pages, shared with the homepage: the visitor's choice (kept in this browser)
+// Light / dark theme for the project pages, the choice is shared with the homepage: the visitor's choice (kept in this browser)
 // or else the system setting. Load it in <head> without defer so the theme is set before the page paints.
 (() => {
   const root = document.documentElement;
@@ -9,11 +9,10 @@
     const style = document.createElement("style");
     style.textContent = `
       .theme-toggle{position:fixed;top:14px;right:14px;z-index:1000;display:grid;place-items:center;width:40px;height:40px;padding:0;
-        border:1px solid #e6e8ec;border-radius:50%;background:#fff;color:#1a1a1a;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+        border:1px solid var(--line);border-radius:50%;background:var(--bg);color:inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
       .theme-toggle svg{width:19px;height:19px}
       .theme-toggle .moon,html.dark .theme-toggle .sun{display:none}
       html.dark .theme-toggle .moon{display:block}
-      html.dark .theme-toggle{background:#23262b;border-color:#2a2e35;color:#eee}
       @media print{.theme-toggle{display:none}}`;
     document.head.appendChild(style);
     const b = document.createElement("button");

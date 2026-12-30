@@ -1,8 +1,0 @@
-@InProceedings{Zoomers_2026_CVPR,
-    author    = {Zoomers, Brent and Hahlbohm, Florian and Vanherck, Joni and Jorissen, Lode and Magnor, Marcus and Michiels, Nick},
-    title     = {NVGS: Neural Visibility for Occlusion Culling in 3D Gaussian Splatting},
-    booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
-    month     = {June},
-    year      = {2026},
-    pages     = {29824-29833}
-}

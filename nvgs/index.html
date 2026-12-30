@@ -1,529 +1,198 @@
-
 <!DOCTYPE html>
-<html>
-
-<head lang="en">
-    <meta charset="UTF-8">
-    <meta http-equiv="x-ua-compatible" content="ie=edge">
-
-    <title>NVGS</title>
-
-    <meta property="og:title" content="NVGS: Neural Visibility for Occlusion Culling in 3D Gaussian Splatting">
-    <meta property="og:description" content="We introduce NVGS, which allows for occlusion culling in 3DGS">
-    <meta property="og:url" content="https://brent-zoomers.github.io/nvgs/index.html">
-    <meta property="og:type" content="article">
-    <meta name="twitter:card" content="summary_large_image">
-
-    <meta name="description" content="">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon" href="img/favicon/favicon.ico" type="image/x-icon">
-    <!-- <base href="/"> -->
-
-    
-    <!-- Place favicon.ico in the root directory -->
-
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.8.0/codemirror.min.css">
-    <link rel="stylesheet" href="css/app.css">
-
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/dark.css">
-  <script src="../theme.js"></script>
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.8.0/codemirror.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/1.5.3/clipboard.min.js"></script>
-    
-    <script src="js/app.js"></script>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NVGS: Neural Visibility for Occlusion Culling in 3D Gaussian Splatting</title>
+  <meta name="description" content="NVGS learns which Gaussians of a 3DGS asset are visible from where, so that hidden ones are culled before rasterization. With an instanced rasterizer, large composed scenes need far less VRAM.">
+  <meta property="og:title" content="NVGS: Neural Visibility for Occlusion Culling in 3D Gaussian Splatting">
+  <meta property="og:description" content="We introduce NVGS, which allows for occlusion culling in 3DGS">
+  <meta property="og:url" content="https://brent-zoomers.github.io/nvgs/">
+  <meta property="og:image" content="https://brent-zoomers.github.io/nvgs/img/bfc.png">
+  <meta property="og:type" content="article">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+  <link rel="icon" href="../images/favicon/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../project.css?v=1">
+  <script src="../theme.js?v=2"></script>
+  <script src="../project.js?v=1" defer></script>
 </head>
-
 <body>
-<!-- back to homepage -->
-<style>
-  .home-pill{position:fixed;top:14px;left:14px;z-index:1000;display:inline-flex;align-items:center;gap:6px;padding:8px 14px 8px 11px;
-    border-radius:999px;background:#fff;color:#1a1a1a!important;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    text-decoration:none!important;box-shadow:0 1px 3px rgba(0,0,0,.18),0 4px 14px rgba(0,0,0,.10);transition:transform .12s,box-shadow .12s}
-  .home-pill:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.2),0 8px 20px rgba(0,0,0,.12)}
-  .home-pill svg{width:16px;height:16px}
-  html.dark .home-pill{background:#23262b;color:#eee!important}
-  @media print{.home-pill{display:none}}
-</style>
-<a class="home-pill" href="../index.html" aria-label="Back to the homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Homepage</a>
-    <div class="container" id="main">
-        <div class="row">
-            <h2 class="col-md-12 text-center">
-                <b>NVGS</b>: Neural Visibility for Occlusion Culling in <br>3D Gaussian Splatting
-                <br>
-                <small>
-                    <span style="color: green;">(Efficient CVPR Award)</span>
-                </small>
-            </h2>
-        </div>
-       <div class="row">
-        <div class="col-md-12 text-center">
-            <ul class="list-inline">
-                <li>
-                    <p style="font-size: 18px; font-weight: bold; margin-bottom: 0;">
-                        <a href="https://brent-zoomers.github.io/">Brent Zoomers</a><sup>1</sup>
-                    </p>
-                </li>
-                <li>
-                    <p style="font-size: 18px; font-weight: bold; margin-bottom: 0;">
-                        <a href="https://fhahlbohm.github.io/">Florian Hahlbohm</a><sup>2</sup>
-                    </p>
-                </li>
-                <li>
-                    <p style="font-size: 18px; font-weight: bold; margin-bottom: 0;">
-                        <a href="https://scholar.google.fr/citations?user=z5LtNhIAAAAJ&hl=fr">Joni Vanherck</a><sup>1</sup>
-                    </p>
-                </li>
-                <li>
-                    <p style="font-size: 18px; font-weight: bold; margin-bottom: 0;">
-                        <a href="https://www.ljorissen.be/">Lode Jorissen</a><sup>1</sup>
-                    </p>
-                </li>
-                <li>
-                    <p style="font-size: 18px; font-weight: bold; margin-bottom: 0;">
-                        <a href="https://graphics.tu-bs.de/people/magnor">Marcus Magnor</a><sup>2</sup>
-                    </p>
-                </li>
-                <li>
-                    <p style="font-size: 18px; font-weight: bold; margin-bottom: 0;">
-                        <a href="https://www.uhasselt.be/nl/wie-is-wie/nick-michiels">Nick Michiels</a><sup>1</sup>
-                    </p>
-                </li>
-            </ul>
-            
-            <!-- Affiliation Definitions -->
-            <div style="margin-top: 10px;">
-                <p style="font-size: 16px;">
-                    <sup>1</sup>Hasselt University (Digital Future Lab - Flanders Make) &nbsp;&nbsp;&nbsp;&nbsp; 
-                    <sup>2</sup>TU Braunschweig (Computer Graphics Lab)
-                </p>
-            </div>
-        </div>
-    </div>
+  <a class="home-pill" href="../index.html" aria-label="Back to the homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Homepage</a>
+  <main class="page">
 
-        <div class="row">
-                <div class="col-md-4 col-md-offset-4 text-center">
-                    <ul class="nav nav-pills nav-justified">
-                        <li>
-                            <a href="https://arxiv.org/abs/2511.19202">
-                            <image src="img/arxiv.png" height="60px">
-                                <h4><strong>Paper</strong></h4>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="https://github.com/UHasselt-DigitalFutureLab/NVGSTrainer">
-                            <image src="img/github.png" height="60px">
-                                <h4><strong>Code (Trainer)</strong></h4>
-                            </a>
-                        </li>
-                         <li>
-                            <a href="https://github.com/UHasselt-DigitalFutureLab/NVGSViewer">
-                            <image src="img/github.png" height="60px">
-                                <h4><strong>Code (Viewer)</strong></h4>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-        </div>
+    <header class="hero">
+      <h1 class="title">NVGS</h1>
+      <p class="subtitle">Neural Visibility for Occlusion Culling in 3D Gaussian Splatting</p>
+      <p class="authors">
+        <span><a href="https://brent-zoomers.github.io/">Brent Zoomers</a><sup>1</sup></span>
+        <span><a href="https://fhahlbohm.github.io/">Florian Hahlbohm</a><sup>2</sup></span>
+        <span><a href="https://scholar.google.fr/citations?user=z5LtNhIAAAAJ&amp;hl=fr">Joni Vanherck</a><sup>1</sup></span>
+        <span><a href="https://www.ljorissen.be/">Lode Jorissen</a><sup>1</sup></span>
+        <span><a href="https://graphics.tu-bs.de/people/magnor">Marcus Magnor</a><sup>2,3</sup></span>
+        <span><a href="https://www.uhasselt.be/nl/wie-is-wie/nick-michiels">Nick Michiels</a><sup>1</sup></span>
+      </p>
+      <p class="affiliations">
+        <span><sup>1</sup> Digital Future Lab, Flanders Make, Hasselt University</span>
+        <span><sup>2</sup> Computer Graphics Lab, TU Braunschweig</span>
+        <span><sup>3</sup> Physics and Astronomy, University of New Mexico</span>
+      </p>
+      <p class="venue"><span>CVPR, 2026</span> <span class="award">Efficient CVPR Award</span></p>
+      <nav class="links" aria-label="Paper links">
+        <a class="link-button" href="https://openaccess.thecvf.com/content/CVPR2026/papers/Zoomers_NVGS_Neural_Visibility_for_Occlusion_Culling_in_3D_Gaussian_Splatting_CVPR_2026_paper.pdf">Paper</a>
+        <a class="link-button" href="https://arxiv.org/abs/2511.19202">arXiv</a>
+        <a class="link-button" href="https://github.com/UHasselt-DigitalFutureLab/NVGSTrainer">Code (Trainer)</a>
+        <a class="link-button" href="https://github.com/UHasselt-DigitalFutureLab/NVGSViewer">Code (Viewer)</a>
+        <a class="link-button" href="#bibtex">BibTeX</a>
+      </nav>
+    </header>
 
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2 text-center">
-                <image src="img/bfc.png" class="img-responsive" alt="overview"><br>  
-                  <h3 class="text-success"><b>TL;DR: Backface culling for 3DGS.</b></h3>
-            </div>
-        </div>
+    <figure class="teaser">
+      <img src="img/bfc.png" alt="A donut asset from the front, and from another viewpoint: in full, with the culled Gaussians in red, and without them" width="1632" height="545">
+      <figcaption>
+        Left: the donut seen from the front. Right: the same donut from another viewpoint, first in full, then with the
+        Gaussians that the frontal view does not need in red, and finally without them.
+      </figcaption>
+    </figure>
 
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <h3>
-                    Abstract
-                </h3>
-                <p class="text-justify">
-                3D Gaussian Splatting can exploit frustum culling and level-
-                of-detail strategies to accelerate rendering of scenes containing a large number of primitives. 
-                However, the semi-transparent nature of Gaussians prevents the application of
-                another highly effective technique: occlusion culling. We address this limitation by proposing a novel method to learn the
-                viewpoint-dependent visibility function of all Gaussians in a
-                trained model using a small, shared MLP across instances
-                of an asset in a scene. By querying it for Gaussians within
-                the viewing frustum prior to rasterization, our method can
-                discard occluded primitives during rendering. Leveraging
-                Tensor Cores for efficient computation, we integrate these
-                neural queries directly into a novel instanced software rasterizer. 
-                Our approach outperforms the current state of the art for composed scenes in terms of VRAM usage and image
-                quality, utilizing a combination of our instanced rasterizer and occlusion culling MLP, and exhibits complementary
-                properties to existing LoD techniques.
-                </p>
-            </div>
-        </div>
+    <p class="tldr"><span class="tldr-tag">TL;DR</span> Backface culling for 3DGS.</p>
 
+    <details class="more abstract">
+      <summary>Abstract</summary>
+      <p class="text">
+        3D Gaussian Splatting can exploit frustum culling and level-of-detail strategies to accelerate rendering of scenes
+        containing a large number of primitives. However, the semi-transparent nature of Gaussians prevents the
+        application of another highly effective technique: occlusion culling. We address this limitation by proposing a
+        novel method to learn the viewpoint-dependent visibility function of all Gaussians in a trained model using a
+        small, shared MLP across instances of an asset in a scene. By querying it for Gaussians within the viewing frustum
+        prior to rasterization, our method can discard occluded primitives during rendering. Leveraging Tensor Cores for
+        efficient computation, we integrate these neural queries directly into a novel instanced software rasterizer. Our
+        approach outperforms the current state of the art for composed scenes in terms of VRAM usage and image quality,
+        utilizing a combination of our instanced rasterizer and occlusion culling MLP, and exhibits complementary
+        properties to existing LoD techniques.
+      </p>
+    </details>
 
+    <section class="section" id="video">
+      <h2>Video comparison</h2>
+      <p class="text">
+        Gaussians that are not used in the first frame of each scene are shown in red on the right. Move the mouse over
+        the video, or drag on a phone, to move the split.
+      </p>
+      <div class="control-row" id="scenes" role="group" aria-label="Scene">
+        <span class="control-label">Scene</span>
+      </div>
+      <div class="cmp-stage" id="scene"></div>
+    </section>
 
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <h3>Video Comparison</h3>
-                <b>Gaussians that are not used in the first frame of each scene are shown in red</b>
-                <!-- BUTTONS -->
-                <div class="text-center" style="margin-bottom: 20px;">
-                    <div class="btn-group">
-                        <button type="button" class="btn btn-primary" onclick="window.switchScene('scene1', this)">Crowd</button>
-                        <button type="button" class="btn btn-default" onclick="window.switchScene('scene2', this)">Forest</button>
-                        <button type="button" class="btn btn-default" onclick="window.switchScene('scene3', this)">DonutSea</button>
-                    </div>
-                </div>
+    <section class="section" id="visibility">
+      <h2>Neural visibility culling</h2>
+      <p class="text">
+        3D Gaussian Splatting uses alpha blending to calculate the final per-pixel color. To achieve this however, all
+        Gaussians in frustum have to be passed in order to calculate their color and opacity. This includes a large portion
+        of Gaussians which in the end will have no contribution to the rendered image, hence in this work we bake Gaussian
+        visibility into a lightweight MLP and show that we can use this to avoid unnecessary preprocessing. Visibility is
+        determined by considering the contribution of a Gaussian to a view. Due to transmittance being saturated
+        effectively limiting this number, we can discard a significant number of Gaussians this way. By discarding
+        Gaussians, we also enable methods that have higher per-Gaussian costs to become more effective as we avoid this
+        preprocessing altogether.
+      </p>
+      <h3>Asset library</h3>
+      <div class="carousel">
+        <div class="carousel-track" id="assets"></div>
+        <button class="round-button" type="button" aria-label="Previous asset">&lsaquo;</button>
+        <button class="round-button" type="button" aria-label="Next asset">&rsaquo;</button>
+      </div>
+    </section>
 
-                <!-- SCENE 1 -->
-                <div class="video-compare-container  tab-scene" id="scene1">
-                    <video class="video-base" autoplay muted playsinline>
-                        <source src="img/Crowd Pred.mp4" type="video/mp4">
-                    </video>
-                    <div class="video-clipper">
-                        <video class="video-overlay" autoplay muted playsinline>
-                            <source src="img/Crowd Gt.mp4" type="video/mp4">
-                        </video>
-                    </div>
-                    <input type="range" min="0" max="100" value="50" class="slider">
-                    <div class="slider-label label-left">Render</div>
-                    <div class="slider-label label-right">Culled</div>
-                </div>
+    <section class="section" id="rasterizer">
+      <h2>Instanced rasterizer</h2>
+      <p class="text">
+        Besides the MLP, we introduce a novel instanced rasterizer tailored for 3DGS. We only instantiate a Gaussian after
+        it has survived near-plane, frustum, and visibility culling. This allows us to drastically reduce VRAM compared to
+        baseline 3DGS, or state-of-the-art methods for composed scenes. Our rasterizer can render a combination of
+        neural-visibility enabled assets and normal 3DGS assets, enabling flexible usage for creators.
+      </p>
+      <figure>
+        <img src="img/pipeline_fig.png" alt="Pipeline of the instanced rasterizer: near-plane, frustum and visibility culling, then instantiation and rasterization" width="2149" height="1064" loading="lazy">
+      </figure>
+    </section>
 
-                <!-- SCENE 2 -->
-                <div class="video-compare-container  tab-scene" id="scene2" style="display: none;">
-                    <video class="video-base" autoplay muted playsinline>
-                        <source src="img/Forest Pred.mp4" type="video/mp4">
-                    </video>
-                    <div class="video-clipper">
-                        <video class="video-overlay" autoplay muted playsinline>
-                            <source src="img/Forest Gt.mp4" type="video/mp4">
-                        </video>
-                    </div>
-                    <input type="range" min="0" max="100" value="50" class="slider">
-                    <div class="slider-label label-left">Render</div>
-                    <div class="slider-label label-right">Culled</div>
-                </div>
+    <section class="section" id="results">
+      <h2>Results</h2>
+      <p class="text">
+        A combination of the instanced rasterizer and our visibility culling MLP allows us to drastically reduce VRAM
+        usage, while keeping quality and FPS high for large-scale scenes. Combining our method with LoD approaches suitable
+        for further distances can, similarly to meshes, prove to be a powerful tool for creating large-scale worlds using
+        3DGS.
+      </p>
+      <figure>
+        <img src="img/curves.webp" alt="Number of Gaussians, frames per second and FLIP error against the distance of the camera on the scenes Forest, Crowd and DonutSea, for gsplat, gsplat with radius clipping, V3DG, ours without the MLP and ours" width="2200" height="1286" loading="lazy">
+        <figcaption>
+          Our approach allows for fast rendering speeds with little to no impact on visual quality. The camera moves away
+          from left to right.
+        </figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <caption>
+            And it uses significantly less VRAM than other approaches, due to the combination of our instanced rasterizer
+            and occlusion MLP. Three composed scenes of about 60 million Gaussians, rendered at 1080p; VRAM in GB.
+          </caption>
+          <thead>
+            <tr><th rowspan="2">Method</th><th colspan="4">Forest</th><th colspan="4">Crowd</th><th colspan="4">DonutSea</th></tr>
+            <tr>
+              <th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>FLIP&thinsp;&darr;</th><th>VRAM&thinsp;&darr;</th>
+              <th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>FLIP&thinsp;&darr;</th><th>VRAM&thinsp;&darr;</th>
+              <th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>FLIP&thinsp;&darr;</th><th>VRAM&thinsp;&darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>gsplat</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>13.4</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>16.9</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>11.5</td></tr>
+            <tr><td>gsplat, radius clipping</td><td>29.5</td><td>0.948</td><td>0.056</td><td>9.7</td><td>48.0</td><td>0.996</td><td>0.006</td><td>13.6</td><td>35.6</td><td>0.916</td><td>0.053</td><td>8.3</td></tr>
+            <tr><td>V3DG</td><td>42.3</td><td>0.993</td><td>0.012</td><td>17.7</td><td>43.2</td><td>0.991</td><td>0.013</td><td>20.4</td><td>58.2</td><td>0.983</td><td>0.012</td><td>13.9</td></tr>
+            <tr><td>Ours without MLP</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>5.1</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>6.6</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>4.2</td></tr>
+            <tr class="ours"><td>Ours</td><td class="best">52.7</td><td class="best">0.999</td><td class="best">0.002</td><td class="best">4.0</td><td class="best">48.6</td><td class="best">0.999</td><td class="best">0.002</td><td class="best">4.5</td><td class="best">58.3</td><td class="best">0.999</td><td class="best">0.006</td><td class="best">3.1</td></tr>
+            <tr><td>Ours, full-scale scenes</td><td>51.6</td><td>0.999</td><td>0.003</td><td>7.2</td><td>49.2</td><td>0.999</td><td>0.003</td><td>8.1</td><td>64.2</td><td>0.999</td><td>0.001</td><td>6.1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">
+        gsplat and ours without the MLP reproduce the reference, so they have no image metrics. The full-scale scenes are
+        compared with ours without the MLP, as gsplat runs out of VRAM.
+      </p>
+    </section>
 
-                <!-- SCENE 3 -->
-                <div class="video-compare-container  tab-scene" id="scene3" style="display: none;">
-                    <video class="video-base" autoplay muted playsinline>
-                        <source src="img/Donutsea Pred.mp4" type="video/mp4">
-                    </video>
-                    <div class="video-clipper">
-                        <video class="video-overlay" autoplay muted playsinline>
-                            <source src="img/Donutsea Gt.mp4" type="video/mp4">
-                        </video>
-                    </div>
-                    <input type="range" min="0" max="100" value="50" class="slider">
-                    <div class="slider-label label-left">Render</div>
-                    <div class="slider-label label-right">Culled</div>
-                </div>
-            </div>
-        </div>
-
-
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <h3>
-                    Neural Visibility Culling
-                </h3>
-                <p class="text-justify">
-                   3D Gaussian Splatting uses alpha blending to calculate the final per-pixel color. To achieve this however, all Gaussians in frustum have to be passed in order to calculate their color and opacity.
-                   This includes a large portion of Gaussians which in the end will have no contribution to the rendered image, hence in this work we bake Gaussian visibility into a lightweight MLP and show that we
-                   can use this to avoid unecessary preprocessing. Visibility is determined by considering the contribution of a Gaussian to a view. Due to transmittance being saturated effectively limiting this number,
-                   we can discard a significant number of Gaussians this way. By discarding Gaussians, we also enable methods that have higher per-Gaussian costs to become more effective as we avoid this preprocessing altogether.
-                </p>
-            </div>
-        </div>
-        
-<!-- SEPARATE GRID SECTION -->
-<div class="row" style="margin-top: 50px;">
-    <div class="col-md-8 col-md-offset-2">
-        <h3>Asset Library</h3>
-   
-
-    <!-- MAIN CONTAINER -->
-    <div style="position: relative; margin-top: 20px;">
-        
-        <!-- LEFT BUTTON -->
-        <button class="carousel-btn btn-left" onclick="moveCarousel(-1)">
-            <i class="fa fa-chevron-left"></i>
-        </button>
-        <!-- RIGHT BUTTON -->
-        <button class="carousel-btn btn-right" onclick="moveCarousel(1)">
-            <i class="fa fa-chevron-right"></i>
-        </button>
-
-        <!-- CAROUSEL VIEWPORT (The Mask) -->
-        <div class="carousel-viewport">
-            
-            <!-- CAROUSEL TRACK (The Slider) -->
-            <div class="carousel-track" id="track">
-                
-                <!-- Item 1: Donut -->
-                <div class="grid-item">
-                    <div class="video-compare-container">
-                        <video class="video-base" autoplay muted playsinline>
-                            <source src="img/assets/Donut(1).mp4" type="video/mp4">
-                        </video>
-                        <div class="video-clipper">
-                            <video class="video-overlay" autoplay muted playsinline>
-                                <source src="img/assets/Donut.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <input type="range" min="0" max="100" value="50" class="slider">
-                        <div class="slider-label label-left">Render</div>
-                        <div class="slider-label label-right">Culled</div>
-                    </div>
-                    <p class="text-center"><b>Donut</b></p>
-                </div>
-
-                <!-- Item 2: Bonsai -->
-                <div class="grid-item">
-                    <div class="video-compare-container">
-                        <video class="video-base" autoplay muted playsinline>
-                            <source src="img/assets/Bonsai(1).mp4" type="video/mp4">
-                        </video>
-                        <div class="video-clipper">
-                            <video class="video-overlay" autoplay muted playsinline>
-                                <source src="img/assets/Bonsai.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <input type="range" min="0" max="100" value="50" class="slider">
-                        <div class="slider-label label-left">Render</div>
-                        <div class="slider-label label-right">Culled</div>
-                    </div>
-                    <p class="text-center"><b>Bonsai</b></p>
-                </div>
-
-                <!-- Item 3: Oak -->
-                <div class="grid-item">
-                    <div class="video-compare-container">
-                        <video class="video-base" autoplay muted playsinline>
-                            <source src="img/assets/Oak(1).mp4" type="video/mp4">
-                        </video>
-                        <div class="video-clipper">
-                            <video class="video-overlay" autoplay muted playsinline>
-                                <source src="img/assets/Oak.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <input type="range" min="0" max="100" value="50" class="slider">
-                        <div class="slider-label label-left">Render</div>
-                        <div class="slider-label label-right">Culled</div>
-                    </div>
-                    <p class="text-center"><b>Oak</b></p>
-                </div>
-
-                <!-- Item 4: Pine -->
-                <div class="grid-item">
-                    <div class="video-compare-container">
-                        <video class="video-base" autoplay muted playsinline>
-                            <source src="img/assets/Pine(1).mp4" type="video/mp4">
-                        </video>
-                        <div class="video-clipper">
-                            <video class="video-overlay" autoplay muted playsinline>
-                                <source src="img/assets/Pine.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <input type="range" min="0" max="100" value="50" class="slider">
-                        <div class="slider-label label-left">Render</div>
-                        <div class="slider-label label-right">Culled</div>
-                    </div>
-                    <p class="text-center"><b>Pine</b></p>
-                </div>
-
-                <!-- Item 5: Fall -->
-                <div class="grid-item">
-                    <div class="video-compare-container">
-                        <video class="video-base" autoplay muted playsinline>
-                            <source src="img/assets/Fall(1).mp4" type="video/mp4">
-                        </video>
-                        <div class="video-clipper">
-                            <video class="video-overlay" autoplay muted playsinline>
-                                <source src="img/assets/Fall.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <input type="range" min="0" max="100" value="50" class="slider">
-                        <div class="slider-label label-left">Render</div>
-                        <div class="slider-label label-right">Culled</div>
-                    </div>
-                    <p class="text-center"><b>Fall</b></p>
-                </div>
-
-                <!-- Item 6: 100837 -->
-                <div class="grid-item">
-                    <div class="video-compare-container">
-                        <video class="video-base" autoplay muted playsinline>
-                            <source src="img/assets/100837(1).mp4" type="video/mp4">
-                        </video>
-                        <div class="video-clipper">
-                            <video class="video-overlay" autoplay muted playsinline>
-                                <source src="img/assets/100837.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <input type="range" min="0" max="100" value="50" class="slider">
-                        <div class="slider-label label-left">Render</div>
-                        <div class="slider-label label-right">Culled</div>
-                    </div>
-                    <p class="text-center"><b>100837</b></p>
-                </div>
-
-                <!-- Item 7: 100831 -->
-                <div class="grid-item">
-                    <div class="video-compare-container">
-                        <video class="video-base" autoplay muted playsinline>
-                            <source src="img/assets/100831(1).mp4" type="video/mp4">
-                        </video>
-                        <div class="video-clipper">
-                            <video class="video-overlay" autoplay muted playsinline>
-                                <source src="img/assets/100831.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <input type="range" min="0" max="100" value="50" class="slider">
-                        <div class="slider-label label-left">Render</div>
-                        <div class="slider-label label-right">Culled</div>
-                    </div>
-                    <p class="text-center"><b>100831</b></p>
-                </div>
-
-                <!-- Item 8: 100833 -->
-                <div class="grid-item">
-                    <div class="video-compare-container">
-                        <video class="video-base" autoplay muted playsinline>
-                            <source src="img/assets/100833(1).mp4" type="video/mp4">
-                        </video>
-                        <div class="video-clipper">
-                            <video class="video-overlay" autoplay muted playsinline>
-                                <source src="img/assets/100833.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <input type="range" min="0" max="100" value="50" class="slider">
-                        <div class="slider-label label-left">Render</div>
-                        <div class="slider-label label-right">Culled</div>
-                    </div>
-                    <p class="text-center"><b>100833</b></p>
-                </div>
-
-                <!-- Item 9: 100843 -->
-                <div class="grid-item">
-                    <div class="video-compare-container">
-                        <video class="video-base" autoplay muted playsinline>
-                            <source src="img/assets/100843(1).mp4" type="video/mp4">
-                        </video>
-                        <div class="video-clipper">
-                            <video class="video-overlay" autoplay muted playsinline>
-                                <source src="img/assets/100843.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <input type="range" min="0" max="100" value="50" class="slider">
-                        <div class="slider-label label-left">Render</div>
-                        <div class="slider-label label-right">Culled</div>
-                    </div>
-                    <p class="text-center"><b>100843</b></p>
-                </div>
-
-            </div> <!-- End Track -->
-        </div> <!-- End Viewport -->
-    </div>
-     </div>
-</div>
-
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <h3>
-                    Instanced Rasterizer
-                </h3>
-                <p class="text-justify">
-                    Besides the MLP, we introduce a novel instanced rasterizer tailored for 3DGS. We only instantiate a Gaussian after it has survived near-plane, frustum, and visibility culling.
-                    This allows us to drastically reduce VRAM compared to baseline 3DGS, or state-of-the-art methods for composed scenes. Our rasterizer can render a combination of neural-visibility enabled assets
-                    and normal 3DGS assets, enabling flexible usage for creators.
-                </p>
-                 <image src="img/pipeline_fig.png" class="img-responsive" alt="overview"><br>
-            </div>
-        </div>
-            
-
-
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <h3>
-                    Results
-                </h3>
-                <p class="text-justify">
-                    A combination of the instanced rasterizer and our visibilty culling MLP allows us to drastically reduce VRAM usage, while keeping quality and FPS high for large-scale scenes.
-                    Combining our method with LoD approaches suitable for further distances can, similarly to meshes, prove to be a powerful tool for creating large-scale worlds using 3DGS.
-                </p>                
-                <image src="img/comparison.jpg" class="img-responsive" alt="overview"><br>
-                <p><b>Our approach allows for fast rendering speeds with little to no impact on visual quality</b></p> 
-                <image src="img/table.jpg" class="img-responsive" alt="overview"><br> 
-                <p><b>And it uses significantly less VRAM than other approaches due to a combination of our instanced rasterizer and occlusion MLP</b></p> 
-                 
-            </div>
-        </div>
-
-<!-- 
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <h3>
-                    Related links
-                </h3>
-                <p class="text-justify">
-                    <a href="https://en.wikipedia.org/wiki/Spatial_anti-aliasing">Wikipedia</a> provides an excellent introduction to spatial anti-aliasing techniques.
-                </p>
-                <p class="text-justify">
-                    Mipmaps were introduced by Lance Williams in his paper "Pyramidal Parametrics" (<a href="https://software.intel.com/sites/default/files/m/7/2/c/p1-williams.pdf">Williams (1983)</a>).
-                </p>
-                <p class="text-justify">
-                    <a href="https://dl.acm.org/doi/abs/10.1145/964965.808589">Amanatides (1984)</a> first proposed the idea of replacing rays with cones in computer graphics rendering. 
-                </p>
-                <p class="text-justify">
-                    The closely related concept of <em>ray differentials</em> (<a href="https://graphics.stanford.edu/papers/trd/">Igehy (1999)</a>) is used in most modern renderers to antialias textures and other material buffers during ray tracing.
-                </p>
-                <p class="text-justify">
-                    Cone tracing has been used along with prefiltered voxel-based representations of scene geometry for speeding up indirect illumination calculations in <a href="https://research.nvidia.com/sites/default/files/publications/GIVoxels-pg2011-authors.pdf">Crassin et al. (2011)</a>.
-                </p>
-                <p class="text-justify">
-                    Mip-NeRF was implemented on top of the <a href="https://github.com/google-research/google-research/tree/master/jaxnerf">JAXNeRF</a> codebase.
-                </p>
-            </div>
-        </div> -->
-        
-            
-        <div class="row">
-            <div class="col-md-10 col-md-offset-2">
-                <h3>
-                    Citation
-                </h3>
-                <div class="form-group col-md-12">
-                    <textarea id="bibtex" class="form-control" readonly >
-@InProceedings{Zoomers_2026_CVPR,
+    <section class="section" id="bibtex">
+      <h2>BibTeX</h2>
+      <div class="bibtex">
+        <button class="copy-button" type="button">Copy</button>
+        <pre>@InProceedings{Zoomers_2026_CVPR,
     author    = {Zoomers, Brent and Hahlbohm, Florian and Vanherck, Joni and Jorissen, Lode and Magnor, Marcus and Michiels, Nick},
     title     = {NVGS: Neural Visibility for Occlusion Culling in 3D Gaussian Splatting},
     booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
     month     = {June},
     year      = {2026},
     pages     = {29824-29833}
-}
-                    </textarea>
-                </div>
-            </div>
-        </div>
+}</pre>
+      </div>
+    </section>
 
-        <div class="row">
-    <div class="col-md-8 col-md-offset-2">
-        <h3>
-            Acknowledgements
-        </h3>
-        <p class="text-justify">
-            This research was partly funded by the FWO fellowship grants (1SHDZ24N, 1S80926N), the Special Research Fund (BOF) of Hasselt University (R-14360, R-14436), the NORM.AI SBO project, the DFG project “Real-Action VR” (ID 523421583), and the Flanders Make’s XRTWin SBO project (R-12528). This work was made possible with the support of MAXVR-INFRA, a scalable and flexible infrastructure that facilitates the transition to digital-physical work environments.
-            <br><br>
-            The website template was borrowed from <a href="https://jonbarron.info/">Jon Barron</a>, who adopted it from <a href="http://mgharbi.com/">Michaël Gharbi</a>.
-        </p>
-    </div>
-</div>
-    </div>
+    <section class="section" id="acknowledgements">
+      <h2>Acknowledgements</h2>
+      <p class="text">
+        This research was partly funded by the FWO fellowship grants (1SHDZ24N, 1S80926N), the Special Research Fund (BOF)
+        of Hasselt University (R-14360, R-14436), the NORM.AI SBO project, the DFG project &ldquo;Real-Action VR&rdquo;
+        (ID 523421583), and the Flanders Make&rsquo;s XRTWin SBO project (R-12528). This work was made possible with the
+        support of MAXVR-INFRA, a scalable and flexible infrastructure that facilitates the transition to digital-physical
+        work environments.
+      </p>
+    </section>
+
+  </main>
+
+  <script type="module" src="compare.js?v=1"></script>
 </body>
 </html>

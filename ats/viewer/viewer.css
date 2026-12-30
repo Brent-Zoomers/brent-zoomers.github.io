@@ -1,0 +1,399 @@
+/* The web viewer: the picture fills the window, the controls float on it. Colours, font and pill are from ../../project.css. */
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  padding: 0;
+  background: #0e0f12;
+  font-size: 15px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#stage.over::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 3px dashed var(--mark);
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+#gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#gl:active {
+  cursor: grabbing;
+}
+
+/* The line between two renderers. */
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 32px;
+  margin-left: -16px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 15px;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border-radius: 50%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d2026' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 18px no-repeat;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.handle:focus-visible {
+  outline: none;
+}
+
+.handle:focus-visible::after {
+  box-shadow: 0 0 0 4px var(--mark);
+}
+
+/* Everything on top of the picture has the same dark glass. */
+.home-pill,
+.round,
+.label,
+.bar,
+#note,
+#hint {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(20, 22, 26, 0.9);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.home-pill:hover,
+.round:hover {
+  background: #2a2e35;
+  color: #fff;
+}
+
+.home-pill {
+  height: 36px;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#about {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+}
+
+/* The name of each renderer, at the top of its part of the picture. */
+.label {
+  position: absolute;
+  top: 14px;
+  height: 36px;
+  padding: 0 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 34px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.label.ours {
+  background: var(--mark);
+  color: #06251f;
+}
+
+.bottom {
+  position: fixed;
+  right: 12px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 20px;
+  padding: 7px 8px 7px 18px;
+  border-radius: 26px;
+  font-size: 0.9rem;
+  pointer-events: auto;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  color: #b9bfc9;
+  white-space: nowrap;
+}
+
+.seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.seg .pill {
+  min-width: 30px;
+  padding: 4px 12px;
+  border: 0;
+  background: none;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.seg .pill:hover:enabled {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.seg .pill[aria-pressed="true"] {
+  background: #fff;
+  color: #14161a;
+}
+
+.seg .pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#view {
+  min-width: 4.6em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.open {
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mark);
+  color: #06251f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.open:hover {
+  filter: brightness(1.08);
+}
+
+#hint,
+#note {
+  max-width: 100%;
+  padding: 6px 16px;
+  border-radius: 18px;
+  font-size: 0.88rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#hint {
+  transition: opacity 0.6s;
+}
+
+#hint.gone {
+  opacity: 0;
+}
+
+#note.error {
+  background: #b3261e;
+}
+
+/* Without a model: what to drop here. */
+#drop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  background: #0e0f12;
+  text-align: center;
+}
+
+#drop h2,
+#drop p {
+  max-width: 34rem;
+  margin: 0;
+}
+
+#drop p {
+  color: var(--muted);
+}
+
+#drop .link-button {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Help. */
+dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100dvh - 64px);
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+dialog .round {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--card);
+  font-size: 20px;
+  box-shadow: none;
+}
+
+dialog h2 {
+  margin: 0 40px 8px 0;
+  font-size: 1.35rem;
+}
+
+dialog h3 {
+  margin: 18px 0 4px;
+  font-size: 1rem;
+}
+
+dialog p,
+dialog ul {
+  margin: 0 0 8px;
+}
+
+dialog ul {
+  padding-left: 1.2em;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+code {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+li code {
+  white-space: nowrap;
+}
+
+kbd {
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.85em;
+}
+
+@media (max-width: 900px) {
+  .bar {
+    padding: 8px 10px;
+  }
+}
+
+/* Phones: the names move below the two buttons at the top, and the controls take three short rows. */
+@media (max-width: 640px) {
+  .label {
+    top: 60px;
+    height: 30px;
+    padding: 0 12px;
+    font-size: 0.8rem;
+    line-height: 28px;
+  }
+
+  .bar {
+    gap: 7px 12px;
+    border-radius: 18px;
+    font-size: 0.82rem;
+  }
+
+  .group {
+    gap: 6px;
+  }
+
+  .seg .pill {
+    min-width: 28px;
+    padding: 4px 9px;
+    font-size: 0.82rem;
+  }
+
+  .open {
+    padding: 5px 14px;
+  }
+
+  #hint {
+    font-size: 0.75rem;
+  }
+}

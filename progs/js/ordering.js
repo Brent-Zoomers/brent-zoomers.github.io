@@ -1,15 +1,29 @@
 // PRoGS orderings (same definitions as progs/ordering.py in the code release).
 // Every function returns a Uint32Array permutation, first = sent first.
 
-function sortIndices(n, cmp) {
-  const idx = new Uint32Array(n);
-  for (let i = 0; i < n; i++) idx[i] = i;
-  return idx.sort(cmp);
+// The indices in the order of their values; equal values keep their order. A radix sort of the 32-bit float patterns,
+// many times faster than sort() with a comparison function.
+function sortIndices(values, descending) {
+  const n = values.length, keys = new Uint32Array(Float32Array.from(values).buffer), count = new Uint32Array(65536);
+  for (let i = 0; i < n; i++) {  // flip the bits so that they sort like the values
+    const k = keys[i] & 0x80000000 ? ~keys[i] : keys[i] ^ 0x80000000;
+    keys[i] = descending ? ~k : k;
+  }
+  let from = new Uint32Array(n), to = new Uint32Array(n);
+  for (let i = 0; i < n; i++) from[i] = i;
+  for (const shift of [0, 16]) {
+    count.fill(0);
+    for (let i = 0; i < n; i++) count[(keys[i] >>> shift) & 0xffff]++;
+    for (let b = 0, sum = 0; b < 65536; b++) { const c = count[b]; count[b] = sum; sum += c; }
+    for (let k = 0; k < n; k++) { const i = from[k]; to[count[(keys[i] >>> shift) & 0xffff]++] = i; }
+    [from, to] = [to, from];
+  }
+  return from;
 }
 
 // Sec. 3.1: descending contribution.
 export function progsOrder(contrib) {
-  return sortIndices(contrib.length, (a, b) => contrib[b] - contrib[a] || a - b);
+  return sortIndices(contrib, true);
 }
 
 // Sec. 3.2: octree of `depth` over the bounding cube of the centres. At step s = 1..steps
@@ -52,14 +66,14 @@ export function octreeOrder(pos, contrib, depth = 3, steps = 100) {
 
 // Baseline (antimatter15/splat): descending exp(s_x + s_y + s_z) * sigmoid(opacity).
 export function antimatterOrder(logVol, opa) {
-  const score = new Float64Array(logVol.length);
+  const score = new Float32Array(logVol.length);
   for (let i = 0; i < score.length; i++) score[i] = Math.exp(logVol[i]) * opa[i];
-  return sortIndices(score.length, (a, b) => score[b] - score[a] || a - b);
+  return sortIndices(score, true);
 }
 
 // Baseline (GaussianSplats3D): ascending distance to the origin.
 export function distanceOrder(pos) {
-  const n = pos.length / 3, d = new Float64Array(n);
+  const n = pos.length / 3, d = new Float32Array(n);
   for (let i = 0; i < n; i++) d[i] = Math.hypot(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]);
-  return sortIndices(n, (a, b) => d[a] - d[b] || a - b);
+  return sortIndices(d, false);
 }

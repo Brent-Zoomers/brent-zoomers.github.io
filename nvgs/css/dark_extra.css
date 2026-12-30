@@ -1,4 +1,0 @@
-/* black icons (GitHub logos) on the dark background */
-html.dark img[src$="github.png"] {
-  filter: invert(1);
-}

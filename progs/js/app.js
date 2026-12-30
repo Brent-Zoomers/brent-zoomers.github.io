@@ -9,7 +9,7 @@ import { sceneExtent, fibonacciViews, drawCameras, pick, overviewCamera, average
 const $ = (id) => document.getElementById(id);
 const LABELS = { progs: "PRoGS", progs_octree: "PRoGS + octree", antimatter: "antimatter15 (volume × opacity)", distance: "GaussianSplats3D (distance)", file: "file order" };
 const SOFTWARE = new URLSearchParams(location.search).get("webgpu") === "fallback";  // for tests
-const state = { ply: null, cameras: null, orders: {}, contrib: null, viewer: null, cam: null, playing: false, measuring: false,
+const state = { ply: null, cameras: null, orders: {}, contrib: null, viewer: null, cam: null, playing: false,
   loaded: 0.1, paused: false, poses: null, sampled: null, off: { poses: new Set(), sampled: new Set() }, ext: null, apex: [], hover: -1, stageAt: null, viewStatus: [] };
 
 function status(msg, isError = false) {
@@ -279,7 +279,6 @@ async function computeContribution() {
   $("preview").hidden = false;
   $("download").disabled = false;
   $("download-contrib").disabled = false;
-  $("measure").disabled = false;
   placeStage("preview");
   setCameraFromList(state.used[0]);  // compare from one of the views the order was made for
 }
@@ -530,7 +529,7 @@ function updateAmountLabel() {
 
 // Shows the scene from the current camera, with the chosen orders and the share that has arrived.
 function show() {
-  if (!state.viewer || !state.cam || state.measuring) return;
+  if (!state.viewer || !state.cam) return;
   const views = state.stageAt === "views", split = splitOn(), { orders, cam, ply } = state;
   const a = views ? "file" : $("order-a").value, b = $("order-b").value;
   $("label-a").textContent = views ? "all splats" : LABELS[a];
@@ -558,65 +557,6 @@ function play() {
   requestAnimationFrame(step);
 }
 
-// ---------------------------------------------------------------- quality on this view
-async function measure() {
-  $("measure").disabled = true;
-  state.measuring = true;
-  status("Measuring PSNR against the full model on this view …");
-  try {
-    drawChart(...await measurePsnr());
-    status("Measured on the current view (PSNR in dB against all splats; higher is better).");
-  } finally {
-    $("measure").disabled = false;
-    state.measuring = false;
-    show();
-  }
-}
-
-async function measurePsnr() {
-  const keys = ["progs", "progs_octree", "antimatter", "distance"].filter((k) => state.orders[k]);
-  const pcts = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90];
-  const n = state.ply.count, cam = { ...state.cam }, picture = (key, count) => state.viewer.picture(cam, state.orders[key], count);
-  const ref = await picture("file", n);
-  const series = {};
-  for (const key of keys) {
-    series[key] = [];
-    for (const p of pcts) {
-      const img = await picture(key, Math.max(1, Math.ceil((n * p) / 100)));
-      let se = 0;
-      for (let i = 0; i < img.length; i += 4)
-        for (let c = 0; c < 3; c++) { const d = (img[i + c] - ref[i + c]) / 255; se += d * d; }
-      const mse = se / ((img.length / 4) * 3);
-      series[key].push(mse === 0 ? 100 : Math.min(100, -10 * Math.log10(mse)));
-    }
-  }
-  return [pcts, series];
-}
-
-function drawChart(pcts, series) {
-  const W = 640, H = 300, L = 52, B = 40, T = 14, Rm = 16;
-  const colors = { progs: "#1a5fb4", progs_octree: "#26a269", antimatter: "#c64600", distance: "#813d9c" };
-  let lo = Infinity, hi = -Infinity;
-  for (const v of Object.values(series)) for (const y of v) { lo = Math.min(lo, y); hi = Math.max(hi, y); }
-  lo = Math.floor(lo / 5) * 5; hi = Math.ceil(hi / 5) * 5;
-  const xs = (p) => L + (p / 100) * (W - L - Rm); // linear 0..100%
-  const ys = (y) => T + (1 - (y - lo) / (hi - lo || 1)) * (H - T - B);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="PSNR against the share of splats loaded">`;
-  for (let y = lo; y <= hi; y += 5) svg += `<line x1="${L}" x2="${W - Rm}" y1="${ys(y)}" y2="${ys(y)}" class="grid"/><text x="${L - 8}" y="${ys(y) + 4}" text-anchor="end">${y}</text>`;
-  for (let p = 0; p <= 100; p += 10) svg += `<text x="${xs(p)}" y="${H - B + 18}" text-anchor="middle">${p}%</text>`;
-  svg += `<text x="${(L + W - Rm) / 2}" y="${H - 4}" text-anchor="middle">splats loaded</text>`;
-  svg += `<text x="14" y="${(T + H - B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + H - B) / 2})">PSNR (dB)</text>`;
-  for (const [key, v] of Object.entries(series)) {
-    const pts = v.map((y, i) => `${xs(pcts[i])},${ys(y)}`).join(" ");
-    svg += `<polyline points="${pts}" fill="none" stroke="${colors[key]}" stroke-width="2.5"/>`;
-    v.forEach((y, i) => { svg += `<circle cx="${xs(pcts[i])}" cy="${ys(y)}" r="3" fill="${colors[key]}"><title>${LABELS[key]}: ${y.toFixed(2)} dB at ${pcts[i]}%</title></circle>`; });
-  }
-  svg += "</svg>";
-  const legend = Object.keys(series).map((k) => `<span><i style="background:${colors[k]}"></i>${LABELS[k]}</span>`).join("");
-  $("chart").innerHTML = svg + `<div class="legend">${legend}</div>`;
-  $("chart").hidden = false;
-}
-
 // ---------------------------------------------------------------- downloads
 function save(blob, name) {
   const a = document.createElement("a");
@@ -641,7 +581,6 @@ drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.ad
 drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
 drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); readFiles([...e.dataTransfer.files]); });
 $("compute").addEventListener("click", computeContribution);
-$("measure").addEventListener("click", measure);
 $("download").addEventListener("click", download);
 $("download-contrib").addEventListener("click", () => {
   const f = new Float32Array(state.contrib.length);
@@ -650,4 +589,4 @@ $("download-contrib").addEventListener("click", () => {
 });
 
 // test hook for automated checks (tests/run_tool_test.py)
-window.__progs = { state, trainViews, readFiles, computeContribution, measure, setCameraFromList, setCamera, showOverview, show, refreshViews, toggleView, placeStage };
+window.__progs = { state, trainViews, readFiles, computeContribution, setCameraFromList, setCamera, showOverview, show, refreshViews, toggleView, placeStage };

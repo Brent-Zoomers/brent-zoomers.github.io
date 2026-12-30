@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
   <link rel="icon" href="../images/favicon/favicon.ico" sizes="any">
   <link rel="stylesheet" href="../project.css?v=1">
-  <link rel="stylesheet" href="css/tool.css?v=1">
+  <link rel="stylesheet" href="css/tool.css?v=2">
   <script src="../theme.js?v=2"></script>
   <script src="../project.js?v=1" defer></script>
 </head>
@@ -49,14 +49,14 @@
     </header>
 
     <figure class="teaser">
-      <video autoplay muted loop playsinline preload="auto" poster="img/loading_poster.jpg"
+      <video autoplay muted loop playsinline preload="auto" poster="img/loading_poster.jpg?v=2"
              aria-label="The Truck scene streaming in. Left, the splat order of the antimatter15 web viewer; right, PRoGS. A green bar shows the share of splats loaded.">
-        <source src="img/loading.mp4" type="video/mp4">
+        <source src="img/loading.mp4?v=2" type="video/mp4">
       </video>
       <figcaption>
-        Truck streaming in, from 0.1% to all of its splats (the share loaded grows by the same factor every frame). Left: the order of the antimatter15 web viewer (largest, most
-        opaque splats first). Right: PRoGS. The bar shows how much of the file has arrived; PSNR is measured against
-        the fully loaded scene.
+        Truck streaming in, from 0.1% to all of its splats (the share loaded grows by the same factor every frame).
+        Left: the order of the antimatter15 web viewer (largest, most opaque splats first). Right: PRoGS. The bar shows
+        how much of the file has arrived.
       </figcaption>
     </figure>
 
@@ -127,21 +127,6 @@
         background fill in earlier, and <b>frustum prioritisation</b> sends the splats in front of the viewer's starting
         pose first.
       </p>
-    </section>
-
-    <section class="section" id="results">
-      <h2>Quality while loading</h2>
-      <figure>
-        <img src="img/quality.svg" alt="PSNR, SSIM and LPIPS against the percentage of loaded splats on truck, bicycle, bonsai and garden, for the orders of PRoGS, PRoGS with octree, the antimatter15 viewer and the three.js viewer" width="1152" height="820" loading="lazy">
-        <figcaption>
-          Quality against the share of splats loaded, on four scenes from Mip-NeRF 360 and Tanks&amp;Temples. All methods
-          are evaluated on the test views, against the full reconstruction, here as well as in the paper. This updated
-          version of Figure 3 uses only the training views to create the PRoGS order. The other two orders do not use any
-          views: the three.js viewer loads from the centre, the antimatter15 viewer loads large and opaque splats first.
-          The antimatter15 order is also corrected: the paper reproduced it with a mistake that made it look better than
-          the real viewer.
-        </figcaption>
-      </figure>
     </section>
 
     <section class="section" id="tool">
@@ -280,10 +265,8 @@
           <p class="hint">
             Viewers that draw splats in file order while the file downloads then show the scene progressively; the .ply keeps
             every attribute, only the row order changes.
-            <button class="linklike" id="measure" type="button" disabled>Measure PSNR on this view</button> ·
             <button class="linklike" id="download-contrib" type="button" disabled>Download the scores (.bin)</button>
           </p>
-          <div class="chart" id="chart" hidden></div>
         </div>
       </div>
       <div hidden>
@@ -339,6 +322,6 @@
 
   </main>
 
-  <script type="module" src="js/app.js?v=7"></script>
+  <script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>

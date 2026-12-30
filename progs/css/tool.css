@@ -306,36 +306,3 @@
   margin-right: 5px;
   border-radius: 50%;
 }
-
-/* PSNR curves, drawn by the button in step 4. */
-.chart {
-  margin-top: 14px;
-}
-
-.chart svg {
-  width: 100%;
-  max-width: 680px;
-  height: auto;
-  font-size: 12px;
-  fill: var(--muted);
-}
-
-.chart .grid {
-  stroke: var(--line);
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  font-size: 0.88rem;
-}
-
-.legend i {
-  display: inline-block;
-  width: 14px;
-  height: 4px;
-  margin-right: 6px;
-  border-radius: 2px;
-  vertical-align: middle;
-}
